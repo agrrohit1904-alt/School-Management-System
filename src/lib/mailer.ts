@@ -10,31 +10,6 @@ export async function sendOtpEmail(
   otp: string,
   purpose: "EMAIL_VERIFY" | "RESET_PASSWORD"
 ): Promise<SendOtpResult> {
-  const user = process.env.SMTP_USER?.trim();
-  const pass = process.env.SMTP_PASS?.trim();
-  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
-  const port = Number(process.env.SMTP_PORT || 587);
-  const from = process.env.SMTP_FROM?.trim() || user;
-
-  if (!user || !pass) {
-    return {
-      sent: false,
-      error:
-        "Gmail SMTP credentials (SMTP_USER and SMTP_PASS App Password) are not configured in .env.",
-    };
-  }
-
-  const transporter = nodemailer.createTransport({
-    host,
-    port,
-    secure: false, // STARTTLS on port 587
-    requireTLS: true,
-    auth: {
-      user,
-      pass,
-    },
-  });
-
   const subject =
     purpose === "RESET_PASSWORD"
       ? "Green Valley School — Password Reset OTP"
@@ -61,9 +36,100 @@ export async function sendOtpEmail(
     </div>
   `;
 
+  // 1. Brevo HTTPS API (Works on Render Free Tier over port 443; 300 free emails/day)
+  const brevoKey = process.env.BREVO_API_KEY?.trim();
+  const senderEmail =
+    process.env.SMTP_USER?.trim() ||
+    process.env.SMTP_FROM?.trim() ||
+    "noreply@greenvalley.edu";
+
+  if (brevoKey) {
+    try {
+      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+          "api-key": brevoKey,
+          "Content-Type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({
+          sender: { name: "Green Valley School", email: senderEmail },
+          to: [{ email: toEmail }],
+          subject,
+          htmlContent: html,
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.text();
+        return { sent: false, error: `Brevo API error: ${errData}` };
+      }
+      return { sent: true };
+    } catch (err: unknown) {
+      return {
+        sent: false,
+        error: err instanceof Error ? err.message : "Brevo request failed",
+      };
+    }
+  }
+
+  // 2. Resend HTTPS API (Works on Render Free Tier over port 443)
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  if (resendKey) {
+    try {
+      const res = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM?.trim() || "Green Valley School <onboarding@resend.dev>",
+          to: [toEmail],
+          subject,
+          html,
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.text();
+        return { sent: false, error: `Resend API error: ${errData}` };
+      }
+      return { sent: true };
+    } catch (err: unknown) {
+      return {
+        sent: false,
+        error: err instanceof Error ? err.message : "Resend request failed",
+      };
+    }
+  }
+
+  // 3. Gmail SMTP (Port 587 STARTTLS - works locally & on paid servers; Render Free Tier blocks outbound SMTP)
+  const user = process.env.SMTP_USER?.trim();
+  const pass = process.env.SMTP_PASS?.trim();
+  const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT || 587);
+
+  if (!user || !pass) {
+    return {
+      sent: false,
+      error:
+        "Email service is not configured. Set BREVO_API_KEY / RESEND_API_KEY (for Render Free Tier) or SMTP_USER & SMTP_PASS.",
+    };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    requireTLS: port === 587,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
+    auth: { user, pass },
+  });
+
   try {
     await transporter.sendMail({
-      from: `"Green Valley School" <${from}>`,
+      from: `"Green Valley School" <${user}>`,
       to: toEmail,
       subject,
       text: `Your Green Valley School OTP to ${actionText} is: ${otp}. It expires in 5 minutes.`,
@@ -71,9 +137,14 @@ export async function sendOtpEmail(
     });
     return { sent: true };
   } catch (err: unknown) {
-    return {
-      sent: false,
-      error: err instanceof Error ? err.message : "Failed to send OTP email",
-    };
+    const msg = err instanceof Error ? err.message : "Failed to send OTP email";
+    if (msg.includes("ETIMEDOUT") || msg.includes("ECONNREFUSED") || msg.includes("Greeting never received")) {
+      return {
+        sent: false,
+        error:
+          "SMTP port 587 is blocked on Render Free Tier. Add BREVO_API_KEY (HTTPS) in Render Environment Variables to send OTPs.",
+      };
+    }
+    return { sent: false, error: msg };
   }
 }
