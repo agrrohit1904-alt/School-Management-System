@@ -1,0 +1,52 @@
+databases:
+  - name: green-valley-db
+    databaseName: green_valley_school
+    user: gvs_admin
+    plan: free
+
+services:
+  - type: web
+    name: green-valley-school
+    runtime: node
+    plan: free
+    buildCommand: npm install && npx prisma generate && npx prisma db push && npm run build
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: green-valley-db
+          property: connectionString
+      - key: NEXTAUTH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: NEXT_PUBLIC_ENABLE_DEMO_LOGIN
+        value: "true"
+      - key: NEXT_PUBLIC_RAZORPAY_DEMO_MODE
+        value: "true"
+
+  - type: cron
+    name: daily-absentee-alerts
+    runtime: node
+    schedule: "30 4 * * 1-6"
+    buildCommand: "true"
+    startCommand: 'curl -sS -H "Authorization: Bearer $CRON_SECRET" "$RENDER_EXTERNAL_URL/api/cron/absentee-alerts"'
+    envVars:
+      - key: CRON_SECRET
+        fromService:
+          type: web
+          name: green-valley-school
+          envVarKey: CRON_SECRET
+
+  - type: cron
+    name: monthly-fee-reminders
+    runtime: node
+    schedule: "0 4 5 * *"
+    buildCommand: "true"
+    startCommand: 'curl -sS -H "Authorization: Bearer $CRON_SECRET" "$RENDER_EXTERNAL_URL/api/cron/fee-reminders"'
+    envVars:
+      - key: CRON_SECRET
+        fromService:
+          type: web
+          name: green-valley-school
+          envVarKey: CRON_SECRET

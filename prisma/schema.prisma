@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  TEACHER
+  PARENT
+}
+
+enum AdmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FeeStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+}
+
+enum NoticeChannel {
+  IN_APP
+  WHATSAPP
+  BOTH
+}
+
+enum NotificationType {
+  ADMISSION
+  FEE_REMINDER
+  FEE_RECEIPT
+  ABSENTEE_ALERT
+  NOTICE
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  passwordHash  String
+  name          String
+  phone         String?
+  role          Role     @default(PARENT)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  teacherClasses Class[]   @relation("ClassTeacher")
+  children       Student[] @relation("ParentStudents")
+  notices        Notice[]  @relation("NoticeAuthor")
+}
+
+model OtpVerification {
+  id        String    @id @default(cuid())
+  email     String
+  otpHash   String
+  purpose   String    @default("EMAIL_VERIFY")
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([email, purpose])
+}
+
+model Class {
+  id          String  @id @default(cuid())
+  name        String
+  section     String  @default("A")
+  displayName String  @unique
+  gradeLevel  Int
+  monthlyFee  Int     @default(2500)
+  teacherId   String?
+  teacher     User?   @relation("ClassTeacher", fields: [teacherId], references: [id], onDelete: SetNull)
+
+  students    Student[]
+  attendances Attendance[]
+
+  @@index([gradeLevel])
+}
+
+model Student {
+  id          String   @id @default(cuid())
+  rollNumber  String?  @unique
+  admissionNo String   @unique
+  name        String
+  dob         DateTime
+  gender      String?
+  photoUrl    String?
+  classId     String
+  class       Class    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  parentId    String
+  parent      User     @relation("ParentStudents", fields: [parentId], references: [id], onDelete: Cascade)
+  parentName  String
+  parentPhone String
+  parentEmail String
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  fees        FeeRecord[]
+  attendances Attendance[]
+  examResults ExamResult[]
+
+  @@index([classId])
+  @@index([parentId])
+}
+
+model AdmissionApplication {
+  id            String          @id @default(cuid())
+  applicationNo String          @unique
+  studentName   String
+  classApplying String
+  dob           DateTime
+  parentName    String
+  parentPhone   String
+  parentEmail   String
+  address       String?
+  status        AdmissionStatus @default(PENDING)
+  remarks       String?
+  reviewedAt    DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model FeeRecord {
+  id                String    @id @default(cuid())
+  studentId         String
+  student           Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  title             String
+  month             String
+  amount            Int
+  dueDate           DateTime
+  status            FeeStatus @default(PENDING)
+  paidAt            DateTime?
+  paymentMethod     String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
+  receiptNo         String?   @unique
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+}
+
+model Attendance {
+  id         String           @id @default(cuid())
+  studentId  String
+  student    Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  classId    String
+  class      Class            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  date       String
+  status     AttendanceStatus
+  markedById String?
+  notifiedAt DateTime?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([studentId, date])
+  @@index([classId, date])
+}
+
+model ExamResult {
+  id            String   @id @default(cuid())
+  studentId     String
+  student       Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  examTerm      String
+  subject       String
+  marksObtained Int
+  maxMarks      Int      @default(100)
+  grade         String
+  remarks       String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([studentId, examTerm, subject])
+  @@index([studentId, examTerm])
+}
+
+model Notice {
+  id          String        @id @default(cuid())
+  title       String
+  body        String
+  audience    String        @default("ALL")
+  channel     NoticeChannel @default(BOTH)
+  createdById String
+  createdBy   User          @relation("NoticeAuthor", fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+}
+
+model NotificationLog {
+  id             String           @id @default(cuid())
+  recipientName  String
+  recipientPhone String
+  channel        String           @default("WHATSAPP")
+  provider       String           @default("SIMULATED")
+  type           NotificationType
+  message        String
+  status         String           @default("SIMULATED")
+  metadata       Json?
+  createdAt      DateTime         @default(now())
+
+  @@index([type])
+  @@index([createdAt])
+}
