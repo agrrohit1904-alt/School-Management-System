@@ -91,7 +91,7 @@ model Class {
 
 model Student {
   id          String   @id @default(cuid())
-  rollNumber  String?  @unique
+  rollNumber  String?
   admissionNo String   @unique
   name        String
   dob         DateTime
@@ -112,6 +112,7 @@ model Student {
   attendances Attendance[]
   examResults ExamResult[]
 
+  @@unique([classId, rollNumber])
   @@index([classId])
   @@index([parentId])
 }

@@ -5,8 +5,8 @@ import { Role } from "@prisma/client";
 
 /**
  * POST /api/admin/students/assign-roll-numbers
- * Closes admissions phase and assigns sequential roll numbers (1001, 1002, ...)
- * ordered by Class gradeLevel and then strictly Alphabetically (A-Z) by Student Name.
+ * Closes admissions phase and assigns per-class sequential roll numbers (1, 2, 3, ...)
+ * sorted strictly Alphabetically (A-Z) by Student Name within each class.
  */
 export async function POST() {
   const session = await requireRole([Role.ADMIN]);
@@ -26,34 +26,40 @@ export async function POST() {
       );
     }
 
-    // Sort by Class gradeLevel ascending, then Student Name alphabetically (A-Z)
-    const sorted = [...students].sort((a, b) => {
-      if (a.class.gradeLevel !== b.class.gradeLevel) {
-        return a.class.gradeLevel - b.class.gradeLevel;
-      }
-      return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
-    });
+    // Group students by classId
+    const byClass = new Map<string, typeof students>();
+    for (const s of students) {
+      const list = byClass.get(s.classId) || [];
+      list.push(s);
+      byClass.set(s.classId, list);
+    }
 
     await prisma.$transaction(async (tx) => {
       // Clear existing roll numbers first to avoid unique constraint collisions
       await tx.student.updateMany({ data: { rollNumber: null } });
 
-      for (let i = 0; i < sorted.length; i++) {
-        const rollNumber = String(1001 + i);
-        await tx.student.update({
-          where: { id: sorted[i].id },
-          data: { rollNumber },
-        });
+      for (const classStudents of byClass.values()) {
+        // Sort alphabetically (A-Z) within this class
+        classStudents.sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { sensitivity: "base" })
+        );
+
+        for (let i = 0; i < classStudents.length; i++) {
+          await tx.student.update({
+            where: { id: classStudents[i].id },
+            data: { rollNumber: String(i + 1) },
+          });
+        }
       }
     });
 
     const updated = await prisma.student.findMany({
       include: { class: true },
-      orderBy: [{ class: { gradeLevel: "asc" } }, { rollNumber: "asc" }],
+      orderBy: [{ class: { gradeLevel: "asc" } }, { name: "asc" }],
     });
 
     return NextResponse.json({
-      assignedCount: sorted.length,
+      assignedCount: students.length,
       students: updated,
     });
   } catch (error) {
