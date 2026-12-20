@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { admissionSchema } from "@/lib/validations";
-import { requireRole } from "@/lib/auth";
+import { hashPassword, requireRole } from "@/lib/auth";
 import { sendNotification } from "@/lib/notifications";
 import { NotificationType, Role } from "@prisma/client";
 
@@ -47,6 +47,7 @@ export async function POST(request: NextRequest) {
     }
 
     const applicationNo = await generateNextApplicationNo();
+    const passwordHash = await hashPassword(parsed.data.password);
     const application = await prisma.admissionApplication.create({
       data: {
         applicationNo,
@@ -56,7 +57,8 @@ export async function POST(request: NextRequest) {
         parentName: parsed.data.parentName.trim(),
         parentPhone: parsed.data.parentPhone.trim(),
         parentEmail: parsed.data.parentEmail.toLowerCase().trim(),
-        address: parsed.data.address?.trim() || null,
+        passwordHash,
+        address: parsed.data.address.trim(),
       },
     });
 

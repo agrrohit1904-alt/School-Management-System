@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useToast } from "@/components/ToastProvider";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Loader2, Search, X } from "lucide-react";
 
 interface Application {
   id: string;
@@ -14,6 +14,7 @@ interface Application {
   parentName: string;
   parentPhone: string;
   parentEmail: string;
+  address?: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
   createdAt: string;
 }
@@ -21,6 +22,8 @@ interface Application {
 export default function AdminAdmissionsPage() {
   const { showToast } = useToast();
   const [applications, setApplications] = useState<Application[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | "PENDING" | "APPROVED" | "REJECTED">("ALL");
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState<string | null>(null);
 
@@ -66,18 +69,58 @@ export default function AdminAdmissionsPage() {
     }
   }
 
+  const filteredApplications = applications.filter((app) => {
+    const matchesStatus = statusFilter === "ALL" || app.status === statusFilter;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return matchesStatus;
+    return (
+      matchesStatus &&
+      (app.applicationNo.toLowerCase().includes(q) ||
+        app.studentName.toLowerCase().includes(q) ||
+        app.classApplying.toLowerCase().includes(q) ||
+        app.parentName.toLowerCase().includes(q) ||
+        app.parentPhone.toLowerCase().includes(q) ||
+        app.parentEmail.toLowerCase().includes(q))
+    );
+  });
+
   return (
     <AdminShell title="Admission Applications">
       <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
-        <div className="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div className="border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-base font-bold text-slate-900">
-              Online Admission Queue
+              Online Admission Queue ({filteredApplications.length})
             </h2>
             <p className="text-xs text-slate-500">
               Approving an application automatically enrolls the student, creates Parent login
               credentials, and sends a WhatsApp confirmation.
             </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search student, parent, app no..."
+                className="w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 py-2 text-xs focus:border-blue-500 focus:outline-none"
+              />
+            </div>
+            <select
+              value={statusFilter}
+              onChange={(e) =>
+                setStatusFilter(e.target.value as "ALL" | "PENDING" | "APPROVED" | "REJECTED")
+              }
+              className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+            >
+              <option value="ALL">All Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="APPROVED">Approved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
           </div>
         </div>
 
@@ -87,9 +130,9 @@ export default function AdminAdmissionsPage() {
               <div key={i} className="h-14 rounded-xl bg-slate-100 animate-pulse" />
             ))}
           </div>
-        ) : applications.length === 0 ? (
+        ) : filteredApplications.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">
-            No admission applications found.
+            No matching admission applications found.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -99,13 +142,13 @@ export default function AdminAdmissionsPage() {
                   <th className="py-3 px-4">App No</th>
                   <th className="py-3 px-4">Student</th>
                   <th className="py-3 px-4">Class</th>
-                  <th className="py-3 px-4">Parent &amp; WhatsApp</th>
+                  <th className="py-3 px-4">Parent, Contact &amp; Address</th>
                   <th className="py-3 px-4">Status</th>
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {applications.map((app) => (
+                {filteredApplications.map((app) => (
                   <tr key={app.id} className="hover:bg-slate-50">
                     <td className="py-3.5 px-4 font-mono font-bold text-blue-700">
                       {app.applicationNo}
@@ -124,6 +167,11 @@ export default function AdminAdmissionsPage() {
                       <p className="text-xs text-slate-500">
                         {app.parentPhone} • {app.parentEmail}
                       </p>
+                      {app.address && (
+                        <p className="text-[11px] text-slate-400 mt-0.5 truncate max-w-xs">
+                          {app.address}
+                        </p>
+                      )}
                     </td>
                     <td className="py-3.5 px-4">
                       <span

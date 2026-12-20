@@ -126,6 +126,7 @@ model AdmissionApplication {
   parentName    String
   parentPhone   String
   parentEmail   String
+  passwordHash  String?
   address       String?
   status        AdmissionStatus @default(PENDING)
   remarks       String?

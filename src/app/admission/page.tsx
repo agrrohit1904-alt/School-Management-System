@@ -45,6 +45,7 @@ export default function AdmissionPage() {
     parentName: "",
     parentPhone: "+91",
     parentEmail: "",
+    password: "",
     address: "",
   });
   const [submitting, setSubmitting] = useState(false);
@@ -180,6 +181,7 @@ export default function AdmissionPage() {
                     parentName: "",
                     parentPhone: "+91",
                     parentEmail: "",
+                    password: "",
                     address: "",
                   });
                 }}
@@ -292,14 +294,30 @@ export default function AdmissionPage() {
                   className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
                 />
               </div>
+
+              <div className="sm:col-span-2">
+                <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                  Create Parent Portal Password *
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Minimum 6 characters (used to sign in once approved)"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
             </div>
 
             <div>
               <label className="block text-sm font-semibold text-slate-700 mb-1.5">
-                Residential Address (Optional)
+                Residential Address *
               </label>
               <textarea
                 rows={2}
+                required
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 placeholder="House No, Street, Sector / City"

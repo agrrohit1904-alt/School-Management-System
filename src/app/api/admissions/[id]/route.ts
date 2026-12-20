@@ -72,13 +72,14 @@ export async function PATCH(
       let createdNewParent = false;
 
       if (!parentUser) {
-        const defaultHash = await hashPassword("Parent@123");
+        const chosenHash =
+          application.passwordHash || (await hashPassword("Parent@123"));
         parentUser = await tx.user.create({
           data: {
             email: application.parentEmail.toLowerCase(),
             name: application.parentName,
             phone: application.parentPhone,
-            passwordHash: defaultHash,
+            passwordHash: chosenHash,
             role: Role.PARENT,
           },
         });
@@ -139,7 +140,9 @@ export async function PATCH(
     });
 
     const credentialNote = result.createdNewParent
-      ? `Login at /login with Email: ${result.parentUser.email} | Temp Password: Parent@123`
+      ? application.passwordHash
+        ? `Login at /login with Email: ${result.parentUser.email} and the password you created during admission.`
+        : `Login at /login with Email: ${result.parentUser.email} | Temp Password: Parent@123`
       : `Login at /login with your existing Parent account (${result.parentUser.email}).`;
 
     await sendNotification({

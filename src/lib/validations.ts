@@ -24,7 +24,8 @@ export const admissionSchema = z.object({
     .string()
     .regex(/^\+91[6-9]\d{9}$/, "Enter a valid WhatsApp number starting with +91 (e.g. +919876543210)"),
   parentEmail: z.string().email("Please enter a valid email address"),
-  address: z.string().optional(),
+  password: z.string().min(6, "Portal password must be at least 6 characters"),
+  address: z.string().min(5, "Residential address is required"),
 });
 
 export const attendanceSubmitSchema = z.object({

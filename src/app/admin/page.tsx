@@ -13,6 +13,7 @@ import {
   IndianRupee,
   Loader2,
   MessageSquare,
+  Search,
   Trash2,
   UserPlus,
   Users,
@@ -54,6 +55,7 @@ interface OverviewData {
 export default function AdminDashboardPage() {
   const { showToast } = useToast();
   const [data, setData] = useState<OverviewData | null>(null);
+  const [userSearch, setUserSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
@@ -263,7 +265,7 @@ export default function AdminDashboardPage() {
 
             {/* User Management with Revoke & 2-Step Remove */}
             <div className="lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2">
                   <CreditCard className="h-5 w-5 text-blue-600" />
                   <div>
@@ -274,6 +276,16 @@ export default function AdminDashboardPage() {
                       Revoke access immediately or permanently remove a user (2-step confirmation).
                     </p>
                   </div>
+                </div>
+                <div className="relative w-full sm:w-56">
+                  <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={userSearch}
+                    onChange={(e) => setUserSearch(e.target.value)}
+                    placeholder="Search name, email, role..."
+                    className="w-full rounded-xl border border-slate-300 bg-white pl-8 pr-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+                  />
                 </div>
               </div>
 
@@ -288,7 +300,18 @@ export default function AdminDashboardPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {data.users.map((u) => {
+                    {data.users
+                      .filter((u) => {
+                        const q = userSearch.trim().toLowerCase();
+                        if (!q) return true;
+                        return (
+                          u.name.toLowerCase().includes(q) ||
+                          u.email.toLowerCase().includes(q) ||
+                          (u.phone || "").toLowerCase().includes(q) ||
+                          u.role.toLowerCase().includes(q)
+                        );
+                      })
+                      .map((u) => {
                       const isSelf = u.id === data.currentUserId;
                       return (
                         <tr key={u.id}>
