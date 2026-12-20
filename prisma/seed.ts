@@ -99,19 +99,19 @@ async function main() {
 
   // 2. Classes
   const class1A = await prisma.class.create({
-    data: { name: "Class 1", section: "A", displayName: "Class 1-A", gradeLevel: 1, monthlyFee: 2000, teacherId: teacher2.id },
+    data: { name: "Class 1", displayName: "Class 1", gradeLevel: 1, monthlyFee: 2000, teacherId: teacher2.id },
   });
   const class3A = await prisma.class.create({
-    data: { name: "Class 3", section: "A", displayName: "Class 3-A", gradeLevel: 3, monthlyFee: 2200, teacherId: teacher2.id },
+    data: { name: "Class 3", displayName: "Class 3", gradeLevel: 3, monthlyFee: 2200, teacherId: teacher2.id },
   });
   const class5A = await prisma.class.create({
-    data: { name: "Class 5", section: "A", displayName: "Class 5-A", gradeLevel: 5, monthlyFee: 2500, teacherId: teacher1.id },
+    data: { name: "Class 5", displayName: "Class 5", gradeLevel: 5, monthlyFee: 2500, teacherId: teacher1.id },
   });
   const class8A = await prisma.class.create({
-    data: { name: "Class 8", section: "A", displayName: "Class 8-A", gradeLevel: 8, monthlyFee: 2800, teacherId: teacher1.id },
+    data: { name: "Class 8", displayName: "Class 8", gradeLevel: 8, monthlyFee: 2800, teacherId: teacher1.id },
   });
   const class10A = await prisma.class.create({
-    data: { name: "Class 10", section: "A", displayName: "Class 10-A", gradeLevel: 10, monthlyFee: 3200, teacherId: teacher1.id },
+    data: { name: "Class 10", displayName: "Class 10", gradeLevel: 10, monthlyFee: 3200, teacherId: teacher1.id },
   });
 
   // 3. Students

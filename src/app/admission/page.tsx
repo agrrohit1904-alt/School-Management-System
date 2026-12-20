@@ -9,6 +9,9 @@ import { CheckCircle2, ExternalLink, Loader2, MessageSquare, Sparkles, UserPlus 
 import { buildWhatsAppDeepLink } from "@/lib/whatsapp-link";
 
 const CLASSES = [
+  "PG",
+  "LKG",
+  "UKG",
   "Class 1",
   "Class 2",
   "Class 3",

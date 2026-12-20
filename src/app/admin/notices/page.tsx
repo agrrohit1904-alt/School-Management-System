@@ -18,14 +18,23 @@ interface NoticeItem {
 
 const AUDIENCES = [
   { value: "ALL", label: "All Parents" },
-  { value: "CLASS_1_10", label: "Class 1–10" },
+  { value: "CLASS_PG_UKG", label: "Pre-Primary (PG–UKG)" },
   { value: "CLASS_1_5", label: "Primary (Class 1–5)" },
   { value: "CLASS_6_10", label: "Secondary (Class 6–10)" },
-  { value: "Class 1-A", label: "Class 1-A" },
-  { value: "Class 3-A", label: "Class 3-A" },
-  { value: "Class 5-A", label: "Class 5-A" },
-  { value: "Class 8-A", label: "Class 8-A" },
-  { value: "Class 10-A", label: "Class 10-A" },
+  { value: "CLASS_1_10", label: "Class 1–10" },
+  { value: "PG", label: "PG" },
+  { value: "LKG", label: "LKG" },
+  { value: "UKG", label: "UKG" },
+  { value: "Class 1", label: "Class 1" },
+  { value: "Class 2", label: "Class 2" },
+  { value: "Class 3", label: "Class 3" },
+  { value: "Class 4", label: "Class 4" },
+  { value: "Class 5", label: "Class 5" },
+  { value: "Class 6", label: "Class 6" },
+  { value: "Class 7", label: "Class 7" },
+  { value: "Class 8", label: "Class 8" },
+  { value: "Class 9", label: "Class 9" },
+  { value: "Class 10", label: "Class 10" },
 ];
 
 interface DispatchedLog {

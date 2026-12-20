@@ -76,7 +76,6 @@ model OtpVerification {
 model Class {
   id          String  @id @default(cuid())
   name        String
-  section     String  @default("A")
   displayName String  @unique
   gradeLevel  Int
   monthlyFee  Int     @default(2500)

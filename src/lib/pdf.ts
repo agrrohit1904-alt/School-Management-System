@@ -69,7 +69,7 @@ export async function generateFeeReceiptPdf(data: FeeReceiptPdfData): Promise<Bu
 
     const details = [
       ["Student Name", data.studentName, "Roll Number", data.rollNumber],
-      ["Class / Section", data.className, "Admission No", data.admissionNo],
+      ["Class", data.className, "Admission No", data.admissionNo],
       ["Parent / Guardian", data.parentName, "WhatsApp / Phone", data.parentPhone],
     ];
 
@@ -201,7 +201,7 @@ export async function generateReportCardPdf(data: ReportCardPdfData): Promise<Bu
     doc.roundedRect(50, y, 495, 76, 6).fill("#f8fafc").stroke("#cbd5e1");
     const info = [
       ["Student Name:", data.studentName, "Roll Number:", data.rollNumber],
-      ["Class & Section:", data.className, "Admission No:", data.admissionNo],
+      ["Class:", data.className, "Admission No:", data.admissionNo],
       ["Parent / Guardian:", data.parentName, "Date of Birth:", data.dob],
     ];
     let infoY = y + 14;

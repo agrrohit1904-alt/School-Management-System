@@ -25,7 +25,9 @@ export async function GET() {
     });
 
     const filtered = allNotices.filter((n) => {
-      if (n.audience === "ALL" || n.audience === "CLASS_1_10") return true;
+      if (n.audience === "ALL") return true;
+      if (n.audience === "CLASS_PG_UKG") return grades.some((g) => g <= 0);
+      if (n.audience === "CLASS_1_10") return grades.some((g) => g >= 1 && g <= 10);
       if (n.audience === "CLASS_1_5") return grades.some((g) => g >= 1 && g <= 5);
       if (n.audience === "CLASS_6_10") return grades.some((g) => g >= 6 && g <= 10);
       return classNames.includes(n.audience);
@@ -80,7 +82,9 @@ export async function POST(request: NextRequest) {
       });
 
       const matching = students.filter((s) => {
-        if (audience === "ALL" || audience === "CLASS_1_10") return true;
+        if (audience === "ALL") return true;
+        if (audience === "CLASS_PG_UKG") return s.class.gradeLevel <= 0;
+        if (audience === "CLASS_1_10") return s.class.gradeLevel >= 1 && s.class.gradeLevel <= 10;
         if (audience === "CLASS_1_5") return s.class.gradeLevel >= 1 && s.class.gradeLevel <= 5;
         if (audience === "CLASS_6_10") return s.class.gradeLevel >= 6 && s.class.gradeLevel <= 10;
         return s.class.displayName === audience;
