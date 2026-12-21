@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { TeacherShell } from "@/components/TeacherShell";
 import { useToast } from "@/components/ToastProvider";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 
 interface ClassOption {
   id: string;
@@ -18,12 +18,18 @@ interface StudentOption {
   class: { displayName: string };
 }
 
-const DEFAULT_SUBJECTS = [
-  "English",
-  "Mathematics",
-  "Science",
-  "Hindi",
-  "Social Studies",
+interface SubjectRow {
+  subject: string;
+  marksObtained: number;
+  maxMarks: number;
+}
+
+const INITIAL_SUBJECTS: SubjectRow[] = [
+  { subject: "English", marksObtained: 85, maxMarks: 100 },
+  { subject: "Mathematics", marksObtained: 90, maxMarks: 100 },
+  { subject: "Science", marksObtained: 88, maxMarks: 100 },
+  { subject: "Hindi", marksObtained: 82, maxMarks: 100 },
+  { subject: "Social Studies", marksObtained: 84, maxMarks: 100 },
 ];
 
 export default function TeacherMarksPage() {
@@ -33,13 +39,8 @@ export default function TeacherMarksPage() {
   const [students, setStudents] = useState<StudentOption[]>([]);
   const [studentId, setStudentId] = useState("");
   const [examTerm, setExamTerm] = useState("Annual Result 2026");
-  const [marks, setMarks] = useState<Record<string, number>>({
-    English: 85,
-    Mathematics: 90,
-    Science: 88,
-    Hindi: 82,
-    "Social Studies": 84,
-  });
+  const [subjectRows, setSubjectRows] = useState<SubjectRow[]>(INITIAL_SUBJECTS);
+  const [newSubjectName, setNewSubjectName] = useState("");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -70,21 +71,54 @@ export default function TeacherMarksPage() {
     setStudentId(firstStu ? firstStu.id : "");
   }
 
+  function handleAddSubject() {
+    const trimmed = newSubjectName.trim();
+    if (!trimmed) {
+      showToast("Enter a subject name first", "error");
+      return;
+    }
+    if (subjectRows.some((r) => r.subject.toLowerCase() === trimmed.toLowerCase())) {
+      showToast(`${trimmed} is already in the list`, "error");
+      return;
+    }
+    setSubjectRows((prev) => [
+      ...prev,
+      { subject: trimmed, marksObtained: 0, maxMarks: 100 },
+    ]);
+    setNewSubjectName("");
+  }
+
+  function handleRemoveSubject(subjectName: string) {
+    if (subjectRows.length <= 1) {
+      showToast("At least one subject is required", "error");
+      return;
+    }
+    setSubjectRows((prev) => prev.filter((r) => r.subject !== subjectName));
+  }
+
+  function handleMarkChange(index: number, field: "marksObtained" | "maxMarks", value: number) {
+    setSubjectRows((prev) =>
+      prev.map((row, idx) => (idx === index ? { ...row, [field]: value } : row))
+    );
+  }
+
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    if (!studentId) return;
+    if (!studentId || subjectRows.length === 0) return;
     setSaving(true);
     try {
-      const entries = DEFAULT_SUBJECTS.map((subject) => ({
-        subject,
-        marksObtained: Number(marks[subject] ?? 0),
-        maxMarks: 100,
-      }));
-
       const res = await fetch("/api/results", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId, examTerm, entries }),
+        body: JSON.stringify({
+          studentId,
+          examTerm,
+          entries: subjectRows.map((r) => ({
+            subject: r.subject,
+            marksObtained: Number(r.marksObtained),
+            maxMarks: Number(r.maxMarks) || 100,
+          })),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to save marks");
@@ -160,33 +194,88 @@ export default function TeacherMarksPage() {
         </div>
 
         <div className="border-t border-slate-200 pt-4 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Subject Marks (Out of 100)
-          </p>
-          {DEFAULT_SUBJECTS.map((subject) => (
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Subjects ({subjectRows.length})
+            </p>
+            <span className="text-[11px] text-slate-400">Marks / Max Marks</span>
+          </div>
+
+          {subjectRows.map((row, index) => (
             <div
-              key={subject}
-              className="flex items-center justify-between gap-4 rounded-xl bg-slate-50 px-4 py-2.5 border border-slate-200"
+              key={row.subject}
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-2.5 border border-slate-200"
             >
-              <span className="text-sm font-semibold text-slate-800">{subject}</span>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                required
-                value={marks[subject] ?? 0}
-                onChange={(e) =>
-                  setMarks({ ...marks, [subject]: Number(e.target.value) })
-                }
-                className="w-24 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-center font-bold"
-              />
+              <span className="text-sm font-semibold text-slate-800 flex-1 min-w-[140px]">
+                {row.subject}
+              </span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  max={row.maxMarks}
+                  required
+                  value={row.marksObtained}
+                  onChange={(e) =>
+                    handleMarkChange(index, "marksObtained", Number(e.target.value))
+                  }
+                  className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-center font-bold"
+                  aria-label={`${row.subject} marks obtained`}
+                />
+                <span className="text-slate-400 text-xs">/</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={100}
+                  required
+                  value={row.maxMarks}
+                  onChange={(e) =>
+                    handleMarkChange(index, "maxMarks", Number(e.target.value))
+                  }
+                  className="w-20 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-center text-slate-600"
+                  aria-label={`${row.subject} max marks`}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleRemoveSubject(row.subject)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+                  title={`Remove ${row.subject}`}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           ))}
+
+          {/* Add Custom Subject */}
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <input
+              type="text"
+              value={newSubjectName}
+              onChange={(e) => setNewSubjectName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleAddSubject();
+                }
+              }}
+              placeholder="Add subject (e.g. Computer, Sanskrit, GK)..."
+              className="flex-1 min-w-[200px] rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-red-700 focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleAddSubject}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2 text-xs font-bold text-red-900 hover:bg-amber-100 transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Subject</span>
+            </button>
+          </div>
         </div>
 
         <button
           type="submit"
-          disabled={saving || !studentId}
+          disabled={saving || !studentId || subjectRows.length === 0}
           className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-800 to-red-700 px-6 py-2.5 text-sm font-bold text-white hover:from-red-900 hover:to-red-800 disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
