@@ -5,10 +5,16 @@ import { TeacherShell } from "@/components/TeacherShell";
 import { useToast } from "@/components/ToastProvider";
 import { Loader2, Save } from "lucide-react";
 
+interface ClassOption {
+  id: string;
+  displayName: string;
+}
+
 interface StudentOption {
   id: string;
-  rollNumber: string;
+  rollNumber: string | null;
   name: string;
+  classId: string;
   class: { displayName: string };
 }
 
@@ -22,6 +28,8 @@ const DEFAULT_SUBJECTS = [
 
 export default function TeacherMarksPage() {
   const { showToast } = useToast();
+  const [classes, setClasses] = useState<ClassOption[]>([]);
+  const [selectedClassId, setSelectedClassId] = useState("");
   const [students, setStudents] = useState<StudentOption[]>([]);
   const [studentId, setStudentId] = useState("");
   const [examTerm, setExamTerm] = useState("Annual Result 2026");
@@ -35,14 +43,32 @@ export default function TeacherMarksPage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    fetch("/api/students")
-      .then((r) => r.json())
-      .then((d) => {
-        const list: StudentOption[] = d.students || [];
-        setStudents(list);
-        if (list.length > 0) setStudentId(list[0].id);
-      });
+    Promise.all([
+      fetch("/api/classes").then((r) => r.json()),
+      fetch("/api/students").then((r) => r.json()),
+    ]).then(([cData, sData]) => {
+      const clsList: ClassOption[] = cData.classes || [];
+      const stuList: StudentOption[] = sData.students || [];
+      setClasses(clsList);
+      setStudents(stuList);
+
+      if (clsList.length > 0) {
+        const firstClassWithStudents =
+          clsList.find((c) => stuList.some((s) => s.classId === c.id)) || clsList[0];
+        setSelectedClassId(firstClassWithStudents.id);
+        const firstStu = stuList.find((s) => s.classId === firstClassWithStudents.id);
+        setStudentId(firstStu ? firstStu.id : "");
+      }
+    });
   }, []);
+
+  const classStudents = students.filter((s) => s.classId === selectedClassId);
+
+  function handleClassChange(nextClassId: string) {
+    setSelectedClassId(nextClassId);
+    const firstStu = students.find((s) => s.classId === nextClassId);
+    setStudentId(firstStu ? firstStu.id : "");
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -75,9 +101,26 @@ export default function TeacherMarksPage() {
     <TeacherShell title="Enter & Update Exam Marks">
       <form
         onSubmit={handleSave}
-        className="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5"
+        className="max-w-3xl rounded-2xl border border-amber-200 bg-white p-6 shadow-xs space-y-5"
       >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Select Class
+            </label>
+            <select
+              value={selectedClassId}
+              onChange={(e) => handleClassChange(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
+            >
+              {classes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.displayName}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-slate-600 mb-1">
               Select Student
@@ -85,13 +128,19 @@ export default function TeacherMarksPage() {
             <select
               value={studentId}
               onChange={(e) => setStudentId(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"
+              disabled={classStudents.length === 0}
+              className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white disabled:bg-slate-100"
             >
-              {students.map((s) => (
-                <option key={s.id} value={s.id}>
-                  #{s.rollNumber} — {s.name} ({s.class.displayName})
-                </option>
-              ))}
+              {classStudents.length === 0 ? (
+                <option value="">No students in this class</option>
+              ) : (
+                classStudents.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.rollNumber ? `Roll #${s.rollNumber} — ` : ""}
+                    {s.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -138,7 +187,7 @@ export default function TeacherMarksPage() {
         <button
           type="submit"
           disabled={saving || !studentId}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-red-800 to-red-700 px-6 py-2.5 text-sm font-bold text-white hover:from-red-900 hover:to-red-800 disabled:opacity-50"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           <span>Save Marks &amp; Publish Result</span>
