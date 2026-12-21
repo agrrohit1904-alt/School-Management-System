@@ -1,4 +1,11 @@
 import PDFDocument from "pdfkit";
+import fs from "fs";
+import path from "path";
+
+function getSchoolLogoPath(): string | null {
+  const logoPath = path.join(process.cwd(), "public", "logo.jpg");
+  return fs.existsSync(logoPath) ? logoPath : null;
+}
 
 export interface FeeReceiptPdfData {
   receiptNo: string;
@@ -26,7 +33,15 @@ export async function generateFeeReceiptPdf(data: FeeReceiptPdfData): Promise<Bu
     doc.on("error", reject);
 
     // Header Banner
-    doc.rect(0, 0, doc.page.width, 110).fill("#1d4ed8");
+    doc.rect(0, 0, doc.page.width, 110).fill("#991b1b");
+    const logoPath = getSchoolLogoPath();
+    if (logoPath) {
+      try {
+        doc.image(logoPath, 50, 22, { width: 64, height: 64 });
+      } catch {
+        // ignore image error
+      }
+    }
     doc
       .fillColor("#ffffff")
       .fontSize(22)
@@ -176,7 +191,15 @@ export async function generateReportCardPdf(data: ReportCardPdfData): Promise<Bu
     doc.on("error", reject);
 
     // School Header
-    doc.rect(0, 0, doc.page.width, 115).fill("#1e3a8a");
+    doc.rect(0, 0, doc.page.width, 115).fill("#991b1b");
+    const logoPath = getSchoolLogoPath();
+    if (logoPath) {
+      try {
+        doc.image(logoPath, 50, 24, { width: 64, height: 64 });
+      } catch {
+        // ignore image error
+      }
+    }
     doc
       .fillColor("#ffffff")
       .fontSize(24)

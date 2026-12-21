@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PublicNavbar } from "@/components/PublicNavbar";
 import { useToast } from "@/components/ToastProvider";
-import { Loader2, Lock } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 const ROLE_HOME: Record<string, string> = {
   ADMIN: "/admin",
@@ -59,15 +59,18 @@ export default function LoginPage() {
     <div className="min-h-screen flex flex-col bg-slate-50">
       <PublicNavbar />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+      <main className="flex-1 flex items-center justify-center px-4 py-12 bg-[#fffdf9]">
+        <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-8 shadow-sm">
           <div className="text-center mb-6">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-              <Lock className="h-6 w-6" />
-            </div>
-            <h1 className="mt-3 text-2xl font-bold text-slate-900">Portal Sign In</h1>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/logo.jpg"
+              alt="Jupiter Public School Logo"
+              className="mx-auto h-16 w-16 rounded-2xl object-contain border border-amber-300 bg-white p-1 shadow-xs"
+            />
+            <h1 className="mt-3 text-2xl font-bold text-red-950">Portal Sign In</h1>
             <p className="mt-1 text-sm text-slate-500">
-              Access Admin, Teacher, or Parent Portal
+              Jupiter Public School • Read, Lead, Succeed
             </p>
           </div>
 
