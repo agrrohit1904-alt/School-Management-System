@@ -37,7 +37,7 @@ async function handleFeeReminders(request: NextRequest) {
       year: "numeric",
     });
 
-    const message = `Green Valley School Fee Reminder: ${fee.title} of ₹${fee.amount.toLocaleString(
+    const message = `Jupiter Public School Fee Reminder: ${fee.title} of ₹${fee.amount.toLocaleString(
       "en-IN"
     )} for ${fee.student.name} (${fee.student.class.displayName}) is ${fee.status} (Due: ${dueStr}). We kindly request you to pay it on time.`;
 

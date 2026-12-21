@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/ToastProvider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Green Valley School — Automated School Management & Parent Portal",
+  title: "Jupiter Public School — School Management & Parent Portal",
   description:
-    "Modern school management system with online admissions, Razorpay UPI fee payments, automated WhatsApp alerts, daily attendance, and instant PDF report cards.",
+    "Jupiter Public School, Hindaun City (Est. 2008, UDISE 08090218902) — Online admissions, fee status & PDF receipts, daily attendance, and parent portal.",
 };
 
 export default function RootLayout({
@@ -25,10 +14,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
         <ToastProvider>{children}</ToastProvider>
       </body>

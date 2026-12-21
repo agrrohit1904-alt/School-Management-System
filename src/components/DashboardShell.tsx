@@ -55,7 +55,7 @@ export function DashboardShell({
             <GraduationCap className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-sm font-bold text-slate-900 leading-tight">Green Valley</p>
+            <p className="text-sm font-bold text-slate-900 leading-tight">Jupiter Public</p>
             <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-blue-100/80 px-2 py-0.5 text-[10px] font-bold tracking-wide text-blue-700">
               <Sparkles className="h-2.5 w-2.5" />
               {roleLabel}

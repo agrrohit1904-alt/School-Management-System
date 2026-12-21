@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
           recipientName: parent.name,
           recipientPhone: parent.phone,
           type: NotificationType.NOTICE,
-          message: `📢 Green Valley School Notice: *${notice.title}*\n${notice.body}`,
+          message: `📢 Jupiter Public School Notice: *${notice.title}*\n${notice.body}`,
           metadata: { noticeId: notice.id, audience },
         });
         dispatchedLogs.push(log);

@@ -152,7 +152,7 @@ export default function ParentHomePage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-100">
-                  Green Valley School • Parent Hub
+                  Jupiter Public School • Parent Hub
                 </p>
                 <h2 className="mt-1 text-2xl font-extrabold">
                   Welcome to Your Ward&apos;s Dashboard

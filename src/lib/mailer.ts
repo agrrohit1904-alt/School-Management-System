@@ -12,8 +12,8 @@ export async function sendOtpEmail(
 ): Promise<SendOtpResult> {
   const subject =
     purpose === "RESET_PASSWORD"
-      ? "Green Valley School — Password Reset OTP"
-      : "Green Valley School — Email Verification OTP";
+      ? "Jupiter Public School — Password Reset OTP"
+      : "Jupiter Public School — Email Verification OTP";
 
   const actionText =
     purpose === "RESET_PASSWORD" ? "reset your password" : "verify your email address";
@@ -21,7 +21,7 @@ export async function sendOtpEmail(
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
       <div style="background: #1d4ed8; color: #ffffff; padding: 20px 24px;">
-        <h2 style="margin: 0; font-size: 18px;">Green Valley School</h2>
+        <h2 style="margin: 0; font-size: 18px;">Jupiter Public School</h2>
       </div>
       <div style="padding: 24px; color: #0f172a;">
         <p style="margin-top: 0; font-size: 14px;">Use the 6-digit OTP below to ${actionText}:</p>
@@ -53,7 +53,7 @@ export async function sendOtpEmail(
           accept: "application/json",
         },
         body: JSON.stringify({
-          sender: { name: "Green Valley School", email: senderEmail },
+          sender: { name: "Jupiter Public School", email: senderEmail },
           to: [{ email: toEmail }],
           subject,
           htmlContent: html,
@@ -83,7 +83,7 @@ export async function sendOtpEmail(
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          from: process.env.RESEND_FROM?.trim() || "Green Valley School <onboarding@resend.dev>",
+          from: process.env.RESEND_FROM?.trim() || "Jupiter Public School <onboarding@resend.dev>",
           to: [toEmail],
           subject,
           html,
@@ -129,10 +129,10 @@ export async function sendOtpEmail(
 
   try {
     await transporter.sendMail({
-      from: `"Green Valley School" <${user}>`,
+      from: `"Jupiter Public School" <${user}>`,
       to: toEmail,
       subject,
-      text: `Your Green Valley School OTP to ${actionText} is: ${otp}. It expires in 5 minutes.`,
+      text: `Your Jupiter Public School OTP to ${actionText} is: ${otp}. It expires in 5 minutes.`,
       html,
     });
     return { sent: true };

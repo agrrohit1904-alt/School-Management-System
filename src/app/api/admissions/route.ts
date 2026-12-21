@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
     });
 
     // Trigger instant WhatsApp confirmation
-    const message = `Welcome to Green Valley School! Admission application for ${application.studentName} (${application.classApplying}) has been received. Application No: ${application.applicationNo}. Our admissions team will review it shortly.`;
+    const message = `Welcome to Jupiter Public School! Admission application for ${application.studentName} (${application.classApplying}) has been received. Application No: ${application.applicationNo}. Our admissions team will review it shortly.`;
 
     const notification = await sendNotification({
       recipientName: application.parentName,

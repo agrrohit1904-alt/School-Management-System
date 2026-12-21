@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
       recipientName: user.name,
       recipientPhone: user.phone,
       type: NotificationType.NOTICE,
-      message: `Green Valley School Security Alert: Your portal password for ${user.email} was just reset. If this was not you, contact the school office immediately.`,
+      message: `Jupiter Public School Security Alert: Your portal password for ${user.email} was just reset. If this was not you, contact the school office immediately.`,
     });
 
     return NextResponse.json({

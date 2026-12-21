@@ -31,11 +31,11 @@ export async function generateFeeReceiptPdf(data: FeeReceiptPdfData): Promise<Bu
       .fillColor("#ffffff")
       .fontSize(22)
       .font("Helvetica-Bold")
-      .text("GREEN VALLEY SCHOOL", 50, 32, { align: "center" });
+      .text("JUPITER PUBLIC SCHOOL", 50, 32, { align: "center" });
     doc
       .fontSize(10)
       .font("Helvetica")
-      .text("Affiliated to CBSE | Affiliation No. 2130984 | Sector 14, New Delhi", 50, 60, {
+      .text("Est. 2008 | UDISE: 08090218902 | Krishna Nagar, Hindaun City, Rajasthan 322230", 50, 60, {
         align: "center",
       });
     doc
@@ -138,7 +138,7 @@ export async function generateFeeReceiptPdf(data: FeeReceiptPdfData): Promise<Bu
       .text("Authorized Signatory", 410, y - 10, { align: "right" })
       .font("Helvetica")
       .fillColor("#475569")
-      .text("Accounts Office, Green Valley School", 340, y + 5, { align: "right" });
+      .text("Accounts Office, Jupiter Public School", 340, y + 5, { align: "right" });
 
     doc.end();
   });
@@ -181,11 +181,11 @@ export async function generateReportCardPdf(data: ReportCardPdfData): Promise<Bu
       .fillColor("#ffffff")
       .fontSize(24)
       .font("Helvetica-Bold")
-      .text("GREEN VALLEY SCHOOL", 50, 28, { align: "center" });
+      .text("JUPITER PUBLIC SCHOOL", 50, 28, { align: "center" });
     doc
       .fontSize(10)
       .font("Helvetica")
-      .text("CBSE Affiliated Senior Secondary School | Session 2025-26", 50, 58, {
+      .text("Hindaun City, Rajasthan (Est. 2008 | UDISE: 08090218902) | Session 2025-26", 50, 58, {
         align: "center",
       });
     doc
@@ -280,7 +280,7 @@ export async function generateReportCardPdf(data: ReportCardPdfData): Promise<Bu
       .font("Helvetica")
       .fontSize(8)
       .fillColor("#64748b")
-      .text("Green Valley School", 395, y + 22, { width: 130, align: "center" });
+      .text("Jupiter Public School", 395, y + 22, { width: 130, align: "center" });
 
     doc.end();
   });

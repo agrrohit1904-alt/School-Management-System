@@ -267,7 +267,7 @@ export default function TeacherAttendancePage() {
                       <a
                         href={buildWhatsAppDeepLink(
                           stu.parentPhone,
-                          `Green Valley School Absentee Alert (${date}): Your ward ${stu.name} (Roll No: ${stu.rollNumber}) was marked ABSENT today. Please contact the class teacher if unplanned.`
+                          `Jupiter Public School Absentee Alert (${date}): Your ward ${stu.name} (Roll No: ${stu.rollNumber}) was marked ABSENT today. Please contact the class teacher if unplanned.`
                         )}
                         target="_blank"
                         rel="noreferrer"

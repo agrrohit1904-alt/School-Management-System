@@ -3,11 +3,16 @@ import { PublicNavbar } from "@/components/PublicNavbar";
 import {
   ArrowRight,
   Bell,
+  BookOpen,
+  Building2,
   CalendarCheck,
+  Clock,
   CreditCard,
   FileText,
   GraduationCap,
+  MapPin,
   MessageSquare,
+  Phone,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
@@ -15,7 +20,7 @@ import {
 const quickLinks = [
   {
     title: "Online Admission",
-    desc: "Apply for Session 2026–27 and receive instant WhatsApp application tracking.",
+    desc: "Apply for Session 2026–27 (PG, LKG, UKG & Classes 1–10) with instant WhatsApp tracking.",
     href: "/admission",
     icon: <UserPlus className="h-6 w-6 text-blue-600" />,
     cta: "Apply Online",
@@ -29,7 +34,7 @@ const quickLinks = [
   },
   {
     title: "Daily Attendance",
-    desc: "Real-time class attendance tracking with automated 10:00 AM absentee alerts.",
+    desc: "Real-time class attendance tracking with automated absentee alerts for parents.",
     href: "/teacher/attendance",
     icon: <CalendarCheck className="h-6 w-6 text-blue-600" />,
     cta: "Attendance Portal",
@@ -38,8 +43,8 @@ const quickLinks = [
 
 const features = [
   {
-    title: "WhatsApp Automation",
-    desc: "Automated admission confirmations, 10:00 AM absentee alerts, fee reminders, and broadcast notices.",
+    title: "WhatsApp Integration",
+    desc: "Automated admission confirmations, absentee alerts, fee reminders, and broadcast notices via WhatsApp.",
     icon: <MessageSquare className="h-5 w-5 text-blue-600" />,
   },
   {
@@ -59,6 +64,40 @@ const features = [
   },
 ];
 
+const schoolDetails = [
+  {
+    label: "Address / Area",
+    value:
+      "Krishna Nagar / Adarsh Colony, Mohan Nagar, Exchange Chauraha, Hindaun City, Rajasthan 322230 (near BSNL Office / Jain Mandir Road)",
+    icon: <MapPin className="h-5 w-5 text-blue-600 shrink-0" />,
+  },
+  {
+    label: "Classes & Type",
+    value: "Co-educational, Classes 1 to 10 (Pre-Primary: PG, LKG, UKG)",
+    icon: <GraduationCap className="h-5 w-5 text-blue-600 shrink-0" />,
+  },
+  {
+    label: "Board & Medium",
+    value: "State Board / CBSE • Primarily English Medium",
+    icon: <BookOpen className="h-5 w-5 text-blue-600 shrink-0" />,
+  },
+  {
+    label: "Established / UDISE",
+    value: "Est. 2008 • UDISE Code: 08090218902",
+    icon: <Building2 className="h-5 w-5 text-blue-600 shrink-0" />,
+  },
+  {
+    label: "Phone & Email",
+    value: "+91 90241 55265 • jupiterkataraclasses@gmail.com (Alt: +91 99831 26511)",
+    icon: <Phone className="h-5 w-5 text-blue-600 shrink-0" />,
+  },
+  {
+    label: "School Hours",
+    value: "Mon–Sat ~7:00 AM – 5:00 PM (confirm before visiting)",
+    icon: <Clock className="h-5 w-5 text-blue-600 shrink-0" />,
+  },
+];
+
 export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
@@ -70,15 +109,18 @@ export default function HomePage() {
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-blue-100 backdrop-blur">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              ADMISSIONS OPEN — SESSION 2026–27
+              ADMISSIONS OPEN — SESSION 2026–27 • EST. 2008
             </div>
             <h1 className="mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl leading-tight">
-              Smart School Management &amp; Parent Portal
+              Jupiter Public School
             </h1>
-            <p className="mt-5 text-lg text-blue-100 leading-relaxed max-w-2xl">
-              Green Valley School connects administrators, teachers, and parents on one
-              automated platform — from online admissions and UPI fee receipts to 10:00 AM
-              WhatsApp absentee alerts and instant PDF report cards.
+            <p className="mt-3 text-base font-semibold text-blue-100">
+              Hindaun City, Rajasthan • UDISE: 08090218902 • Co-Educational (Pre-Primary to Class 10)
+            </p>
+            <p className="mt-4 text-lg text-blue-100 leading-relaxed max-w-2xl">
+              Jupiter Public School connects administrators, teachers, and parents on one
+              automated platform — from online admissions and PDF fee receipts to daily
+              attendance alerts and ward report cards.
             </p>
             <div className="mt-8 flex flex-wrap gap-3.5">
               <Link
@@ -121,8 +163,43 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Key School Details */}
+      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8 w-full">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+          <div className="mb-6">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              Campus Directory
+            </span>
+            <h2 className="mt-1 text-2xl font-bold text-slate-900">
+              Jupiter Public School — Key Information
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {schoolDetails.map((detail) => (
+              <div
+                key={detail.label}
+                className="flex items-start gap-3.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4"
+              >
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 shrink-0">
+                  {detail.icon}
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                    {detail.label}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-slate-800 leading-snug">
+                    {detail.value}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Platform Features */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 w-full">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 w-full">
         <div className="text-center max-w-2xl mx-auto">
           <h2 className="text-2xl font-bold text-slate-900 sm:text-3xl">
             Built for Modern School Operations
@@ -153,10 +230,12 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-slate-700">
             <GraduationCap className="h-5 w-5 text-blue-600" />
-            <span className="text-sm font-semibold">Green Valley School</span>
+            <span className="text-sm font-semibold">
+              Jupiter Public School • Hindaun City, Rajasthan
+            </span>
           </div>
           <p className="text-xs text-slate-500">
-            © 2026 Green Valley School. Automated School Management &amp; Parent Portal.
+            © 2026 Jupiter Public School (Est. 2008 • UDISE 08090218902).
           </p>
         </div>
       </footer>

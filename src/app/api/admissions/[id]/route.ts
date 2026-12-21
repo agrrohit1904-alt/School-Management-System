@@ -48,7 +48,7 @@ export async function PATCH(
         recipientName: application.parentName,
         recipientPhone: application.parentPhone,
         type: NotificationType.ADMISSION,
-        message: `Green Valley School: Update on Application ${application.applicationNo} for ${application.studentName}. Status: Not Approved. ${remarks || "Please contact the school office for details."}`,
+        message: `Jupiter Public School: Update on Application ${application.applicationNo} for ${application.studentName}. Status: Not Approved. ${remarks || "Please contact the school office for details."}`,
       });
 
       return NextResponse.json({ application: updated });
@@ -149,7 +149,7 @@ export async function PATCH(
       recipientName: application.parentName,
       recipientPhone: application.parentPhone,
       type: NotificationType.ADMISSION,
-      message: `Congratulations! ${application.studentName} is ADMITTED to Green Valley School (${result.targetClass.displayName}). Admission No: ${result.student.admissionNo}. Roll numbers will be assigned in alphabetical order once admissions close. ${credentialNote}`,
+      message: `Congratulations! ${application.studentName} is ADMITTED to Jupiter Public School (${result.targetClass.displayName}). Admission No: ${result.student.admissionNo}. Roll numbers will be assigned in alphabetical order once admissions close. ${credentialNote}`,
       metadata: {
         applicationNo: application.applicationNo,
         admissionNo: result.student.admissionNo,

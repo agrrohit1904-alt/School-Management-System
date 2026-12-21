@@ -24,10 +24,10 @@ export function PublicNavbar() {
           </div>
           <div>
             <span className="block text-base font-bold tracking-tight text-slate-900">
-              Green Valley School
+              Jupiter Public School
             </span>
             <span className="block text-[11px] font-medium text-blue-600">
-              CBSE Affiliated • Smart Campus
+              Est. 2008 • Hindaun City, Rajasthan
             </span>
           </div>
         </Link>

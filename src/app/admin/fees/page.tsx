@@ -337,7 +337,7 @@ export default function AdminFeesPage() {
                               <a
                                 href={buildWhatsAppDeepLink(
                                   fee.student.parentPhone,
-                                  `Green Valley School Fee Reminder: ${fee.title} of ₹${fee.amount.toLocaleString("en-IN")} for ${fee.student.name} (${fee.student.class.displayName}) is ${fee.status} (Due: ${new Date(fee.dueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}). We kindly request you to pay it on time.`
+                                  `Jupiter Public School Fee Reminder: ${fee.title} of ₹${fee.amount.toLocaleString("en-IN")} for ${fee.student.name} (${fee.student.class.displayName}) is ${fee.status} (Due: ${new Date(fee.dueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}). We kindly request you to pay it on time.`
                                 )}
                                 target="_blank"
                                 rel="noreferrer"

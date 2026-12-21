@@ -49,7 +49,7 @@ async function handleAbsenteeAlerts(request: NextRequest) {
 
   const sentNotifications = [];
   for (const record of absentees) {
-    const message = `Green Valley School Absentee Alert (${targetDate}): Your ward ${record.student.name} (${record.class.displayName}, Roll No: ${record.student.rollNumber}) was marked ABSENT today. Please contact the class teacher if unplanned.`;
+    const message = `Jupiter Public School Absentee Alert (${targetDate}): Your ward ${record.student.name} (${record.class.displayName}, Roll No: ${record.student.rollNumber}) was marked ABSENT today. Please contact the class teacher if unplanned.`;
 
     const log = await sendNotification({
       recipientName: record.student.parentName,

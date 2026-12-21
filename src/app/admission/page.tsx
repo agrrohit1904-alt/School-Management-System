@@ -120,7 +120,7 @@ export default function AdmissionPage() {
                   Application Received!
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Your application has been registered for review by Green Valley School.
+                  Your application has been registered for review by Jupiter Public School.
                 </p>
               </div>
             </div>

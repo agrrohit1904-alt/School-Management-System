@@ -95,7 +95,7 @@ export default function RegisterPage() {
             </h1>
             <p className="mt-1 text-sm text-slate-500">
               {step === "FORM"
-                ? "Register for the Green Valley School Portal"
+                ? "Register for the Jupiter Public School Portal"
                 : `Enter the 6-digit OTP sent to ${form.email}`}
             </p>
           </div>
