@@ -3,9 +3,26 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { PublicNavbar } from "@/components/PublicNavbar";
+import { QuickConnectBar } from "@/components/QuickConnectBar";
+import { EnquiryModal } from "@/components/EnquiryModal";
 import { useToast } from "@/components/ToastProvider";
 import { admissionSchema } from "@/lib/validations";
-import { CheckCircle2, ExternalLink, Loader2, MessageSquare, Sparkles, UserPlus } from "lucide-react";
+import {
+  Calendar,
+  CheckCircle2,
+  ExternalLink,
+  GraduationCap,
+  Loader2,
+  Lock,
+  Mail,
+  MapPin,
+  MessageSquare,
+  Phone,
+  Sparkles,
+  User,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { buildWhatsAppDeepLink } from "@/lib/whatsapp-link";
 
 const CLASSES = [
@@ -94,8 +111,10 @@ export default function AdmissionPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-[#fffdf9] pb-16 md:pb-0">
       <PublicNavbar />
+      <QuickConnectBar />
+      <EnquiryModal />
 
       <main className="mx-auto max-w-3xl w-full px-4 py-10 sm:px-6">
         <div className="mb-8 text-center">
@@ -216,101 +235,122 @@ export default function AdmissionPage() {
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Student Full Name *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={form.studentName}
-                  onChange={(e) => setForm({ ...form, studentName: e.target.value })}
-                  placeholder="e.g. Aarav Sharma"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <User className="h-4 w-4 text-blue-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={form.studentName}
+                    onChange={(e) => setForm({ ...form, studentName: e.target.value })}
+                    placeholder="e.g. Aarav Sharma"
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Class Applying For *
                 </label>
-                <select
-                  value={form.classApplying}
-                  onChange={(e) => setForm({ ...form, classApplying: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                >
-                  {CLASSES.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <GraduationCap className="h-4 w-4 text-red-700 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <select
+                    value={form.classApplying}
+                    onChange={(e) => setForm({ ...form, classApplying: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm bg-white focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  >
+                    {CLASSES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Date of Birth *
                 </label>
-                <input
-                  type="date"
-                  required
-                  value={form.dob}
-                  onChange={(e) => setForm({ ...form, dob: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <Calendar className="h-4 w-4 text-purple-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="date"
+                    required
+                    value={form.dob}
+                    onChange={(e) => setForm({ ...form, dob: e.target.value })}
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Parent / Guardian Name *
                 </label>
-                <input
-                  type="text"
-                  required
-                  value={form.parentName}
-                  onChange={(e) => setForm({ ...form, parentName: e.target.value })}
-                  placeholder="e.g. Rajesh Sharma"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <Users className="h-4 w-4 text-amber-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    required
+                    value={form.parentName}
+                    onChange={(e) => setForm({ ...form, parentName: e.target.value })}
+                    placeholder="e.g. Rajesh Sharma"
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Parent WhatsApp Number (+91) *
                 </label>
-                <input
-                  type="tel"
-                  required
-                  value={form.parentPhone}
-                  onChange={(e) => setForm({ ...form, parentPhone: e.target.value })}
-                  placeholder="+919876543210"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <Phone className="h-4 w-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="tel"
+                    required
+                    value={form.parentPhone}
+                    onChange={(e) => setForm({ ...form, parentPhone: e.target.value })}
+                    placeholder="+919876543210"
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Parent Email Address *
                 </label>
-                <input
-                  type="email"
-                  required
-                  value={form.parentEmail}
-                  onChange={(e) => setForm({ ...form, parentEmail: e.target.value })}
-                  placeholder="parent@example.com"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <Mail className="h-4 w-4 text-indigo-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={form.parentEmail}
+                    onChange={(e) => setForm({ ...form, parentEmail: e.target.value })}
+                    placeholder="parent@example.com"
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
               </div>
 
               <div className="sm:col-span-2">
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Create Parent Portal Password *
                 </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  value={form.password}
-                  onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  placeholder="Minimum 6 characters (used to sign in once approved)"
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <Lock className="h-4 w-4 text-rose-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="Minimum 6 characters (used to sign in once approved)"
+                    className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
               </div>
             </div>
 
@@ -318,20 +358,23 @@ export default function AdmissionPage() {
               <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                 Residential Address *
               </label>
-              <textarea
-                rows={2}
-                required
-                value={form.address}
-                onChange={(e) => setForm({ ...form, address: e.target.value })}
-                placeholder="House No, Street, Sector / City"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
-              />
+              <div className="relative">
+                <MapPin className="h-4 w-4 text-red-700 absolute left-3.5 top-3.5" />
+                <textarea
+                  rows={2}
+                  required
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  placeholder="House No, Street, Sector / City"
+                  className="w-full rounded-xl border border-slate-300 pl-10 pr-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-3.5 text-sm font-bold text-white shadow-md hover:from-blue-700 hover:to-indigo-700 disabled:opacity-60 transition-all"
             >
               {submitting ? (
                 <>
