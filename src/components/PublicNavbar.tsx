@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, LogIn, Menu, MessageSquare, UserPlus, X } from "lucide-react";
+import { Home, Images, LogIn, Menu, MessageSquare, UserPlus, X } from "lucide-react";
 import { useState } from "react";
 import { openEnquiryModal } from "./EnquiryModal";
 
 const navLinks = [
   { href: "/", label: "Home", icon: <Home className="h-4 w-4 text-red-700" /> },
+  {
+    href: "/gallery",
+    label: "Gallery",
+    icon: <Images className="h-4 w-4 text-purple-600" />,
+  },
   {
     href: "/admission",
     label: "Admissions 2026–27",

@@ -215,3 +215,31 @@ model NotificationLog {
   @@index([type])
   @@index([createdAt])
 }
+
+model MediaItem {
+  id               String   @id @default(cuid())
+  title            String
+  description      String?
+  type             String   @default("PHOTO") // PHOTO | VIDEO | YOUTUBE
+  url              String
+  posterUrl        String?
+  category         String   @default("Campus Life")
+  eventDate        String?
+  studentName      String?
+  achievementBadge String?
+  isFeaturedHero   Boolean  @default(false)
+  isPortrait       Boolean  @default(false)
+  isVisible        Boolean  @default(true)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([category])
+  @@index([isVisible, sortOrder])
+}
+
+model GallerySettings {
+  id              String   @id @default("default")
+  autoplaySpeedMs Int      @default(4000)
+  updatedAt       DateTime @updatedAt
+}
