@@ -14,21 +14,17 @@ import {
   Flame,
   Lightbulb,
   Medal,
-  MessageCircle,
-  MessageSquare,
   Music,
   Palette,
   Pause,
   Play,
   Sparkles,
   Trophy,
-  UserPlus,
   Users,
   Volume2,
   VolumeX,
   X,
 } from "lucide-react";
-import { openEnquiryModal } from "./EnquiryModal";
 import { ACTIVITY_CATEGORIES, extractYouTubeId, getYouTubeThumbnail } from "@/lib/gallery-constants";
 
 export interface PublicMediaItem {
@@ -84,12 +80,6 @@ const DEFAULT_HERO_SLIDES: PublicMediaItem[] = [
     isPortrait: false,
   },
 ];
-
-const WHATSAPP_URL =
-  "https://wa.me/919024155265?text=" +
-  encodeURIComponent(
-    "Hello Jupiter Public School, I would like to enquire about Admissions for Session 2026–27."
-  );
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   "Annual Functions": <Sparkles className="h-4 w-4 text-amber-500" />,
@@ -191,65 +181,10 @@ export function HeroMultimediaSlider({
                 }`}
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-red-950/90 via-red-950/45 to-slate-900/25" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
           </div>
         );
       })}
-
-      {/* Overlay Content */}
-      <div className="relative z-20 mx-auto flex h-full max-w-7xl flex-col justify-end px-4 pb-12 sm:px-6 lg:px-8">
-        <div className="max-w-2xl rounded-2xl border border-amber-300/30 bg-slate-950/45 p-5 sm:p-7 backdrop-blur-md shadow-2xl">
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-red-950">
-              <Sparkles className="h-3 w-3" />
-              {current.category}
-            </span>
-            {current.eventDate && (
-              <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-amber-100">
-                {current.eventDate}
-              </span>
-            )}
-          </div>
-
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-white leading-tight">
-            {current.title}
-          </h2>
-          {current.description && (
-            <p className="mt-2 text-sm sm:text-base text-amber-50/90 leading-relaxed">
-              {current.description}
-            </p>
-          )}
-
-          <div className="mt-5 flex flex-wrap gap-2.5">
-            <Link
-              href="/admission"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg hover:from-blue-500 hover:to-indigo-500 transition-all"
-            >
-              <UserPlus className="h-4 w-4" />
-              <span>Apply Now</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={openEnquiryModal}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg hover:from-orange-400 hover:to-amber-400 transition-all"
-            >
-              <MessageSquare className="h-4 w-4" />
-              <span>Enquire Now</span>
-            </button>
-
-            <a
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg hover:bg-[#1ebe5d] transition-all"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>WhatsApp</span>
-            </a>
-          </div>
-        </div>
-      </div>
 
       {/* Controls */}
       <div className="absolute bottom-4 right-4 sm:right-8 z-30 flex items-center gap-2">
