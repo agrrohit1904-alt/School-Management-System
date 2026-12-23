@@ -7,17 +7,22 @@ import { prisma } from "./prisma";
  * and has not had portal access revoked (isActive === true).
  */
 export async function getActiveUser(requiredRole?: Role) {
-  const session = await getSession();
-  if (!session) return null;
-  if (requiredRole && session.role !== requiredRole) return null;
+  try {
+    const session = await getSession();
+    if (!session) return null;
+    if (requiredRole && session.role !== requiredRole) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.userId },
-    select: { id: true, email: true, name: true, role: true, isActive: true },
-  });
+    const user = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { id: true, email: true, name: true, role: true, isActive: true },
+    });
 
-  if (!user || !user.isActive) return null;
-  if (requiredRole && user.role !== requiredRole) return null;
+    if (!user || !user.isActive) return null;
+    if (requiredRole && user.role !== requiredRole) return null;
 
-  return user;
+    return user;
+  } catch (error) {
+    console.error("getActiveUser error:", error);
+    return null;
+  }
 }
