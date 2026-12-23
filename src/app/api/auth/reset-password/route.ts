@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getSession, hashPassword, verifyPassword } from "@/lib/auth";
-import { sendNotification } from "@/lib/notifications";
-import { NotificationType } from "@prisma/client";
 
 const resetByPhoneSchema = z.object({
   mode: z.literal("FORGOT"),
@@ -82,13 +80,6 @@ export async function POST(request: NextRequest) {
     await prisma.user.update({
       where: { id: user.id },
       data: { passwordHash },
-    });
-
-    await sendNotification({
-      recipientName: user.name,
-      recipientPhone: user.phone,
-      type: NotificationType.NOTICE,
-      message: `Jupiter Public School Security Alert: Your portal password for ${user.email} was just reset. If this was not you, contact the school office immediately.`,
     });
 
     return NextResponse.json({

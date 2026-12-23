@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useToast } from "@/components/ToastProvider";
 import { noticeSchema } from "@/lib/validations";
-import { Bell, ExternalLink, Loader2, Send } from "lucide-react";
+import { Bell, Loader2, Send } from "lucide-react";
 
 interface NoticeItem {
   id: string;
@@ -37,17 +37,9 @@ const AUDIENCES = [
   { value: "Class 10", label: "Class 10" },
 ];
 
-interface DispatchedLog {
-  id: string;
-  recipientName: string;
-  recipientPhone: string;
-  metadata?: { deepLink?: string } | null;
-}
-
 export default function AdminNoticesPage() {
   const { showToast } = useToast();
   const [notices, setNotices] = useState<NoticeItem[]>([]);
-  const [dispatchedLinks, setDispatchedLinks] = useState<DispatchedLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
 
@@ -55,7 +47,7 @@ export default function AdminNoticesPage() {
     title: "",
     body: "",
     audience: "ALL",
-    channel: "BOTH" as "IN_APP" | "WHATSAPP" | "BOTH",
+    channel: "IN_APP" as const,
   });
 
   async function loadNotices() {
@@ -93,12 +85,8 @@ export default function AdminNoticesPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to broadcast");
 
-      showToast(
-        `Notice published! ${data.dispatchedCount > 0 ? `${data.dispatchedCount} WhatsApp deep links ready.` : ""}`,
-        "success"
-      );
-      setDispatchedLinks(data.notifications || []);
-      setForm({ title: "", body: "", audience: "ALL", channel: "BOTH" });
+      showToast("Notice published to matching Parent Portals!", "success");
+      setForm({ title: "", body: "", audience: "ALL", channel: "IN_APP" });
       await loadNotices();
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : "Failed", "error");
@@ -155,20 +143,9 @@ export default function AdminNoticesPage() {
               <label className="block text-xs font-semibold text-slate-600 mb-1">
                 Delivery Channel
               </label>
-              <select
-                value={form.channel}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    channel: e.target.value as "IN_APP" | "WHATSAPP" | "BOTH",
-                  })
-                }
-                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white"
-              >
-                <option value="BOTH">Both (Portal + WhatsApp)</option>
-                <option value="IN_APP">In-App Portal Only</option>
-                <option value="WHATSAPP">WhatsApp Only</option>
-              </select>
+              <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
+                In-App Parent Portal
+              </div>
             </div>
           </div>
 
@@ -194,30 +171,6 @@ export default function AdminNoticesPage() {
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             <span>Send to All Parents</span>
           </button>
-
-          {dispatchedLinks.length > 0 && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2">
-              <p className="text-xs font-bold text-emerald-800">
-                WhatsApp Deep Links ({dispatchedLinks.length})
-              </p>
-              <div className="max-h-44 overflow-y-auto space-y-1.5">
-                {dispatchedLinks.map((log) => (
-                  <a
-                    key={log.id}
-                    href={log.metadata?.deepLink || "#"}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-between rounded-lg bg-white border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                  >
-                    <span>
-                      {log.recipientName} ({log.recipientPhone})
-                    </span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
         </form>
 
         {/* History */}

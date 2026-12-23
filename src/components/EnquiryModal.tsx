@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useToast } from "./ToastProvider";
 import {
   CheckCircle2,
-  ExternalLink,
   GraduationCap,
   Loader2,
   Mail,
@@ -42,7 +41,7 @@ export function EnquiryModal() {
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [submittedLink, setSubmittedLink] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
     studentName: "",
     parentName: "",
@@ -54,7 +53,7 @@ export function EnquiryModal() {
 
   useEffect(() => {
     const handler = () => {
-      setSubmittedLink(null);
+      setSubmitted(false);
       setOpen(true);
     };
     window.addEventListener("open-enquiry-modal", handler);
@@ -76,7 +75,7 @@ export function EnquiryModal() {
       if (!res.ok) throw new Error(data.error || "Failed to submit enquiry");
 
       showToast(data.message, "success");
-      setSubmittedLink(data.schoolWhatsAppLink);
+      setSubmitted(true);
     } catch (err: unknown) {
       showToast(err instanceof Error ? err.message : "Failed to submit enquiry", "error");
     } finally {
@@ -108,7 +107,7 @@ export function EnquiryModal() {
           </button>
         </div>
 
-        {submittedLink ? (
+        {submitted ? (
           <div className="p-6 space-y-4 text-center">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
               <CheckCircle2 className="h-8 w-8" />
@@ -116,18 +115,9 @@ export function EnquiryModal() {
             <h4 className="text-lg font-bold text-slate-900">Enquiry Submitted!</h4>
             <p className="text-sm text-slate-600">
               Thank you for contacting Jupiter Public School. Our admissions desk will
-              reach out shortly. You can also send this enquiry directly on WhatsApp:
+              reach out shortly.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <a
-                href={submittedLink}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-2.5 text-sm font-bold text-white shadow-md hover:bg-[#1ebe5d] transition-colors"
-              >
-                <ExternalLink className="h-4 w-4" />
-                <span>Send on WhatsApp</span>
-              </a>
               <button
                 type="button"
                 onClick={() => setOpen(false)}

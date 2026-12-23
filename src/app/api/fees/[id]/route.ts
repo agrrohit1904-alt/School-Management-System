@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { sendNotification } from "@/lib/notifications";
-import { FeeStatus, NotificationType, Role } from "@prisma/client";
+import { FeeStatus, Role } from "@prisma/client";
 
 async function generateReceiptNo(): Promise<string> {
   const count = await prisma.feeRecord.count({ where: { status: FeeStatus.PAID } });
@@ -48,17 +47,6 @@ export async function PATCH(
           receiptNo,
         },
         include: { student: { include: { class: true } } },
-      });
-
-      const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-      const receiptLink = `${baseUrl}/api/fees/${updated.id}/receipt`;
-
-      await sendNotification({
-        recipientName: updated.student.parentName,
-        recipientPhone: updated.student.parentPhone,
-        type: NotificationType.FEE_RECEIPT,
-        message: `Fee Received: ₹${updated.amount.toLocaleString("en-IN")} for ${updated.student.name} (${updated.title}). Receipt No: ${receiptNo}. Download receipt: ${receiptLink}`,
-        metadata: { feeId: updated.id, receiptNo },
       });
 
       return NextResponse.json({ fee: updated });

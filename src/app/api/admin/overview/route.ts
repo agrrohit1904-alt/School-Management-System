@@ -16,14 +16,12 @@ export async function GET() {
     pendingAdmissions,
     fees,
     todayAttendance,
-    recentLogs,
     users,
   ] = await Promise.all([
     prisma.student.count(),
     prisma.admissionApplication.count({ where: { status: AdmissionStatus.PENDING } }),
     prisma.feeRecord.findMany({ select: { amount: true, status: true } }),
     prisma.attendance.findMany({ where: { date: todayStr }, select: { status: true } }),
-    prisma.notificationLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
     prisma.user.findMany({
       select: {
         id: true,
@@ -60,7 +58,6 @@ export async function GET() {
       attendanceRate,
       todayMarkedCount: todayAttendance.length,
     },
-    recentLogs,
     users,
     currentUserId: session.userId,
   });

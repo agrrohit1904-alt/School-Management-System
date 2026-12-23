@@ -127,7 +127,7 @@ export function HeroMultimediaSlider({
   const slides = heroItems.length > 0 ? heroItems : DEFAULT_HERO_SLIDES;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(true);
 
   const safeIndex = activeIndex % slides.length;
@@ -149,8 +149,8 @@ export function HeroMultimediaSlider({
         return (
           <div
             key={slide.id}
-            className={`absolute inset-0 transition-all duration-700 ease-out ${
-              isActive ? "opacity-100 scale-100 z-10" : "opacity-0 scale-105 z-0 pointer-events-none"
+            className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+              isActive ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
             }`}
           >
             {slide.type === "VIDEO" ? (

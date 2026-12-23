@@ -8,7 +8,6 @@ import {
   GraduationCap,
   Images,
   LayoutDashboard,
-  MessageSquare,
   UserPlus,
 } from "lucide-react";
 
@@ -19,11 +18,6 @@ const adminNav: NavItem[] = [
   { href: "/admin/fees", label: "Fee Management", icon: <CreditCard className="h-4 w-4" /> },
   { href: "/admin/notices", label: "Broadcast Notices", icon: <Bell className="h-4 w-4" /> },
   { href: "/admin/gallery", label: "Media & Gallery", icon: <Images className="h-4 w-4" /> },
-  {
-    href: "/admin/notifications",
-    label: "WhatsApp Logs",
-    icon: <MessageSquare className="h-4 w-4" />,
-  },
 ];
 
 export function AdminShell({

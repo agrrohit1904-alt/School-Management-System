@@ -12,7 +12,6 @@ import {
   CreditCard,
   IndianRupee,
   Loader2,
-  MessageSquare,
   Search,
   Trash2,
   UserPlus,
@@ -38,16 +37,6 @@ interface OverviewData {
     attendanceRate: number;
     todayMarkedCount: number;
   };
-  recentLogs: {
-    id: string;
-    recipientName: string;
-    recipientPhone: string;
-    type: string;
-    provider: string;
-    status: string;
-    message: string;
-    createdAt: string;
-  }[];
   users: UserRow[];
   currentUserId?: string;
 }
@@ -219,52 +208,9 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
-            {/* Live WhatsApp Log Preview */}
-            <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5 text-emerald-600" />
-                  <h2 className="text-base font-bold text-slate-900">
-                    Recent WhatsApp Logs
-                  </h2>
-                </div>
-                <Link
-                  href="/admin/notifications"
-                  className="text-xs font-semibold text-blue-600 hover:underline"
-                >
-                  View all →
-                </Link>
-              </div>
-
-              <div className="space-y-3">
-                {data.recentLogs.length === 0 ? (
-                  <p className="text-xs text-slate-500 py-4 text-center">
-                    No notifications logged yet.
-                  </p>
-                ) : (
-                  data.recentLogs.map((log) => (
-                    <div
-                      key={log.id}
-                      className="rounded-xl border border-slate-100 bg-slate-50 p-3.5"
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-bold text-slate-800">
-                          {log.recipientName} ({log.recipientPhone})
-                        </span>
-                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
-                          {log.type} • {log.status}
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 line-clamp-2">{log.message}</p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
+          <div className="grid grid-cols-1 gap-6">
             {/* User Management with Revoke & 2-Step Remove */}
-            <div className="lg:col-span-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2">
                   <CreditCard className="h-5 w-5 text-blue-600" />

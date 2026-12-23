@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { sendNotification } from "@/lib/notifications";
-import { NotificationType } from "@prisma/client";
-import { buildWhatsAppDeepLink } from "@/lib/whatsapp-link";
 
 const enquirySchema = z.object({
   studentName: z.string().min(2, "Student name is required"),
@@ -26,31 +23,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const d = parsed.data;
-    const normalizedPhone = d.phone.startsWith("+91") ? d.phone : `+91${d.phone}`;
-
-    const text = `New Admission Enquiry — Jupiter Public School:\nStudent: ${d.studentName} (${d.classInterested})\nParent: ${d.parentName}\nMobile: ${normalizedPhone}\nEmail: ${d.email}\nMessage: ${d.message}`;
-
-    const notification = await sendNotification({
-      recipientName: d.parentName,
-      recipientPhone: normalizedPhone,
-      type: NotificationType.ADMISSION,
-      message: text,
-      metadata: {
-        kind: "ENQUIRY",
-        studentName: d.studentName,
-        classInterested: d.classInterested,
-        email: d.email,
-      },
-    });
-
-    const schoolWhatsAppLink = buildWhatsAppDeepLink("+919024155265", text);
-
     return NextResponse.json(
       {
         message: "Enquiry submitted! Our admissions desk will contact you shortly.",
-        notification,
-        schoolWhatsAppLink,
       },
       { status: 201 }
     );

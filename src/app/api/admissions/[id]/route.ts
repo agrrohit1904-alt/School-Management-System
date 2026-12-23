@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, requireRole } from "@/lib/auth";
-import { sendNotification } from "@/lib/notifications";
-import { AdmissionStatus, FeeStatus, NotificationType, Role } from "@prisma/client";
+import { AdmissionStatus, FeeStatus, Role } from "@prisma/client";
 
 export async function PATCH(
   request: NextRequest,
@@ -42,13 +41,6 @@ export async function PATCH(
           remarks: remarks || "Application not approved for this session.",
           reviewedAt: new Date(),
         },
-      });
-
-      await sendNotification({
-        recipientName: application.parentName,
-        recipientPhone: application.parentPhone,
-        type: NotificationType.ADMISSION,
-        message: `Jupiter Public School: Update on Application ${application.applicationNo} for ${application.studentName}. Status: Not Approved. ${remarks || "Please contact the school office for details."}`,
       });
 
       return NextResponse.json({ application: updated });
@@ -137,23 +129,6 @@ export async function PATCH(
       });
 
       return { updatedApp, student, targetClass, parentUser, createdNewParent };
-    });
-
-    const credentialNote = result.createdNewParent
-      ? application.passwordHash
-        ? `Login at /login with Email: ${result.parentUser.email} and the password you created during admission.`
-        : `Login at /login with Email: ${result.parentUser.email} | Temp Password: Parent@123`
-      : `Login at /login with your existing Parent account (${result.parentUser.email}).`;
-
-    await sendNotification({
-      recipientName: application.parentName,
-      recipientPhone: application.parentPhone,
-      type: NotificationType.ADMISSION,
-      message: `Congratulations! ${application.studentName} is ADMITTED to Jupiter Public School (${result.targetClass.displayName}). Admission No: ${result.student.admissionNo}. Roll numbers will be assigned in alphabetical order once admissions close. ${credentialNote}`,
-      metadata: {
-        applicationNo: application.applicationNo,
-        admissionNo: result.student.admissionNo,
-      },
     });
 
     return NextResponse.json({

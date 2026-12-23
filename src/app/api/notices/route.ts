@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession, requireRole } from "@/lib/auth";
 import { noticeSchema } from "@/lib/validations";
-import { sendNotification } from "@/lib/notifications";
-import { NoticeChannel, NotificationType, Role } from "@prisma/client";
+import { NoticeChannel, Role } from "@prisma/client";
 
 export async function GET() {
   const session = await getSession();
@@ -72,45 +71,7 @@ export async function POST(request: NextRequest) {
       include: { createdBy: { select: { name: true } } },
     });
 
-    let dispatchedCount = 0;
-    const dispatchedLogs = [];
-
-    if (channel === "WHATSAPP" || channel === "BOTH") {
-      // Find matching students and deduplicate by parentPhone
-      const students = await prisma.student.findMany({
-        include: { class: true },
-      });
-
-      const matching = students.filter((s) => {
-        if (audience === "ALL") return true;
-        if (audience === "CLASS_PG_UKG") return s.class.gradeLevel <= 0;
-        if (audience === "CLASS_1_10") return s.class.gradeLevel >= 1 && s.class.gradeLevel <= 10;
-        if (audience === "CLASS_1_5") return s.class.gradeLevel >= 1 && s.class.gradeLevel <= 5;
-        if (audience === "CLASS_6_10") return s.class.gradeLevel >= 6 && s.class.gradeLevel <= 10;
-        return s.class.displayName === audience;
-      });
-
-      const uniqueParents = new Map<string, { name: string; phone: string }>();
-      for (const s of matching) {
-        if (!uniqueParents.has(s.parentPhone)) {
-          uniqueParents.set(s.parentPhone, { name: s.parentName, phone: s.parentPhone });
-        }
-      }
-
-      for (const parent of uniqueParents.values()) {
-        const log = await sendNotification({
-          recipientName: parent.name,
-          recipientPhone: parent.phone,
-          type: NotificationType.NOTICE,
-          message: `📢 Jupiter Public School Notice: *${notice.title}*\n${notice.body}`,
-          metadata: { noticeId: notice.id, audience },
-        });
-        dispatchedLogs.push(log);
-        dispatchedCount++;
-      }
-    }
-
-    return NextResponse.json({ notice, dispatchedCount, notifications: dispatchedLogs }, { status: 201 });
+    return NextResponse.json({ notice }, { status: 201 });
   } catch (error) {
     console.error("Broadcast notice error:", error);
     return NextResponse.json({ error: "Failed to broadcast notice" }, { status: 500 });

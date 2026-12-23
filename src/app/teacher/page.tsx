@@ -17,8 +17,7 @@ export default function TeacherHomePage() {
             Daily Class Attendance &amp; Absentee Alerts
           </h2>
           <p className="mt-1.5 text-sm text-slate-600">
-            Mark Present/Absent with one-tap toggles and notify absentee parents via
-            WhatsApp in one click.
+            Mark Present/Absent with one-tap toggles and record daily class attendance.
           </p>
           <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-blue-600">
             Open Attendance <ArrowRight className="h-4 w-4" />

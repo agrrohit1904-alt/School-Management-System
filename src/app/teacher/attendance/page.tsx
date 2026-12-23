@@ -3,8 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { TeacherShell } from "@/components/TeacherShell";
 import { useToast } from "@/components/ToastProvider";
-import { BellRing, Check, ExternalLink, Loader2, Save } from "lucide-react";
-import { buildWhatsAppDeepLink } from "@/lib/whatsapp-link";
+import { Check, Loader2, Save } from "lucide-react";
 
 interface ClassOption {
   id: string;
@@ -29,7 +28,6 @@ export default function TeacherAttendancePage() {
   const [students, setStudents] = useState<StudentRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [notifying, setNotifying] = useState(false);
 
   useEffect(() => {
     fetch("/api/classes")
@@ -108,46 +106,8 @@ export default function TeacherAttendancePage() {
     }
   }
 
-  async function handleNotifyAbsentees() {
-    setNotifying(true);
-    try {
-      // Save latest toggles first
-      await fetch("/api/attendance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          classId: selectedClass,
-          date,
-          records: students.map((s) => ({ studentId: s.id, status: s.status })),
-        }),
-      });
-
-      const res = await fetch("/api/cron/absentee-alerts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ date, classId: selectedClass }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to notify");
-
-      showToast(
-        data.notificationsSent > 0
-          ? `Sent ${data.notificationsSent} WhatsApp absentee alerts to parents!`
-          : "No absent students found for this date.",
-        data.notificationsSent > 0 ? "success" : "info"
-      );
-      await loadAttendance(selectedClass, date);
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : "Notification failed", "error");
-    } finally {
-      setNotifying(false);
-    }
-  }
-
-  const absentCount = students.filter((s) => s.status === "ABSENT").length;
-
   return (
-    <TeacherShell title="Daily Attendance & 10:00 AM Absentee Alerts">
+    <TeacherShell title="Daily Attendance">
       <div className="space-y-6">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-wrap gap-4">
@@ -188,18 +148,6 @@ export default function TeacherAttendancePage() {
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               <span>Save Attendance</span>
-            </button>
-            <button
-              onClick={handleNotifyAbsentees}
-              disabled={notifying || students.length === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-amber-700 disabled:opacity-50"
-            >
-              {notifying ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <BellRing className="h-4 w-4" />
-              )}
-              <span>Notify Absentee Parents ({absentCount})</span>
             </button>
           </div>
         </div>
@@ -263,20 +211,6 @@ export default function TeacherAttendancePage() {
                     >
                       <span>A (Absent)</span>
                     </button>
-                    {stu.status === "ABSENT" && (
-                      <a
-                        href={buildWhatsAppDeepLink(
-                          stu.parentPhone,
-                          `Jupiter Public School Absentee Alert (${date}): Your ward ${stu.name} (Roll No: ${stu.rollNumber}) was marked ABSENT today. Please contact the class teacher if unplanned.`
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        <span>WhatsApp</span>
-                      </a>
-                    )}
                   </div>
                 </div>
               ))}

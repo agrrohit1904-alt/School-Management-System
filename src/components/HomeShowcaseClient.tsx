@@ -77,8 +77,8 @@ const facilities = [
     iconBg: "from-blue-600 to-indigo-600",
   },
   {
-    title: "WhatsApp Parent Connect",
-    desc: "Instant admission confirmations, absentee alerts, fee reminders, and broadcast notices.",
+    title: "Parent Portal Updates",
+    desc: "Admission updates, attendance records, fee status, and school broadcast notices.",
     icon: <MessageSquare className="h-5 w-5 text-white" />,
     iconBg: "from-emerald-500 to-green-600",
   },

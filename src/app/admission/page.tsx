@@ -10,20 +10,17 @@ import { admissionSchema } from "@/lib/validations";
 import {
   Calendar,
   CheckCircle2,
-  ExternalLink,
   GraduationCap,
   Loader2,
   Lock,
   Mail,
   MapPin,
-  MessageSquare,
   Phone,
   Sparkles,
   User,
   UserPlus,
   Users,
 } from "lucide-react";
-import { buildWhatsAppDeepLink } from "@/lib/whatsapp-link";
 
 const CLASSES = [
   "PG",
@@ -48,11 +45,6 @@ interface SubmissionResult {
     classApplying: string;
     parentName: string;
     parentPhone: string;
-  };
-  notification: {
-    message: string;
-    provider: string;
-    status: string;
   };
 }
 
@@ -98,7 +90,7 @@ export default function AdmissionPage() {
 
       setSubmitted(data);
       showToast(
-        `Application ${data.application.applicationNo} submitted! WhatsApp confirmation sent.`,
+        `Application ${data.application.applicationNo} submitted successfully!`,
         "success"
       );
     } catch (err: unknown) {
@@ -163,33 +155,6 @@ export default function AdmissionPage() {
                   {submitted.application.classApplying}
                 </p>
               </div>
-            </div>
-
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                  <MessageSquare className="h-4 w-4" />
-                  Automated WhatsApp Confirmation ({submitted.notification.status})
-                </span>
-                <span className="text-[11px] font-mono text-slate-500">
-                  To: {submitted.application.parentPhone}
-                </span>
-              </div>
-              <p className="text-sm text-slate-700 bg-white rounded-lg p-3 border border-slate-200">
-                {submitted.notification.message}
-              </p>
-              <a
-                href={buildWhatsAppDeepLink(
-                  submitted.application.parentPhone,
-                  submitted.notification.message
-                )}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors"
-              >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>Open in WhatsApp</span>
-              </a>
             </div>
 
             <div className="mt-6 flex flex-wrap gap-3">

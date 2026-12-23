@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireRole } from "@/lib/auth";
-import { sendNotification } from "@/lib/notifications";
-import { AttendanceStatus, NotificationType, Role } from "@prisma/client";
+import { AttendanceStatus, Role } from "@prisma/client";
 
 async function isAuthorized(request: NextRequest): Promise<boolean> {
   const authHeader = request.headers.get("authorization");
@@ -47,35 +46,16 @@ async function handleAbsenteeAlerts(request: NextRequest) {
     },
   });
 
-  const sentNotifications = [];
   for (const record of absentees) {
-    const message = `Jupiter Public School Absentee Alert (${targetDate}): Your ward ${record.student.name} (${record.class.displayName}, Roll No: ${record.student.rollNumber}) was marked ABSENT today. Please contact the class teacher if unplanned.`;
-
-    const log = await sendNotification({
-      recipientName: record.student.parentName,
-      recipientPhone: record.student.parentPhone,
-      type: NotificationType.ABSENTEE_ALERT,
-      message,
-      metadata: {
-        studentId: record.studentId,
-        date: targetDate,
-        className: record.class.displayName,
-      },
-    });
-
     await prisma.attendance.update({
       where: { id: record.id },
       data: { notifiedAt: new Date() },
     });
-
-    sentNotifications.push(log);
   }
 
   return NextResponse.json({
     date: targetDate,
     absenteesCount: absentees.length,
-    notificationsSent: sentNotifications.length,
-    notifications: sentNotifications,
   });
 }
 

@@ -3,8 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useToast } from "@/components/ToastProvider";
-import { BellRing, Check, Clock, Download, ExternalLink, Loader2, Plus, Send } from "lucide-react";
-import { buildWhatsAppDeepLink } from "@/lib/whatsapp-link";
+import { Check, Clock, Download, Loader2, Plus, Send } from "lucide-react";
 
 interface FeeItem {
   id: string;
@@ -37,7 +36,6 @@ export default function AdminFeesPage() {
   const [fees, setFees] = useState<FeeItem[]>([]);
   const [students, setStudents] = useState<StudentOption[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sendingReminders, setSendingReminders] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [creating, setCreating] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -82,23 +80,6 @@ export default function AdminFeesPage() {
       })
       .finally(() => setLoading(false));
   }, []);
-
-  async function handleSendReminders() {
-    setSendingReminders(true);
-    try {
-      const res = await fetch("/api/cron/fee-reminders", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to send reminders");
-      showToast(
-        `Sent ${data.remindersSent} WhatsApp fee reminders with payment links!`,
-        "success"
-      );
-    } catch (err: unknown) {
-      showToast(err instanceof Error ? err.message : "Failed", "error");
-    } finally {
-      setSendingReminders(false);
-    }
-  }
 
   async function handleCreateFee(e: React.FormEvent) {
     e.preventDefault();
@@ -157,7 +138,7 @@ export default function AdminFeesPage() {
           <div>
             <h2 className="text-base font-bold text-slate-900">Student Fee Ledger</h2>
             <p className="text-xs text-slate-500">
-              Track pending/overdue dues and dispatch automated WhatsApp payment reminders.
+              Track pending/overdue dues, mark fees received, and download PDF receipts.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
@@ -167,18 +148,6 @@ export default function AdminFeesPage() {
             >
               <Plus className="h-4 w-4" />
               <span>Add Fee Record</span>
-            </button>
-            <button
-              onClick={handleSendReminders}
-              disabled={sendingReminders}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
-            >
-              {sendingReminders ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <BellRing className="h-4 w-4" />
-              )}
-              <span>Send Fee Reminders Now</span>
             </button>
           </div>
         </div>
@@ -334,19 +303,6 @@ export default function AdminFeesPage() {
                                 )}
                                 <span>Mark Received</span>
                               </button>
-                              <a
-                                href={buildWhatsAppDeepLink(
-                                  fee.student.parentPhone,
-                                  `Jupiter Public School Fee Reminder: ${fee.title} of ₹${fee.amount.toLocaleString("en-IN")} for ${fee.student.name} (${fee.student.class.displayName}) is ${fee.status} (Due: ${new Date(fee.dueDate).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })}). We kindly request you to pay it on time.`
-                                )}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-100"
-                                title="Send reminder via WhatsApp deep link"
-                              >
-                                <ExternalLink className="h-3.5 w-3.5" />
-                                <span>WhatsApp</span>
-                              </a>
                             </>
                           )}
                         </div>

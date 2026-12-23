@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { admissionSchema } from "@/lib/validations";
 import { hashPassword, requireRole } from "@/lib/auth";
-import { sendNotification } from "@/lib/notifications";
-import { NotificationType, Role } from "@prisma/client";
+import { Role } from "@prisma/client";
 
 async function generateNextApplicationNo(): Promise<string> {
   const latest = await prisma.admissionApplication.findMany({
@@ -62,18 +61,7 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Trigger instant WhatsApp confirmation
-    const message = `Welcome to Jupiter Public School! Admission application for ${application.studentName} (${application.classApplying}) has been received. Application No: ${application.applicationNo}. Our admissions team will review it shortly.`;
-
-    const notification = await sendNotification({
-      recipientName: application.parentName,
-      recipientPhone: application.parentPhone,
-      type: NotificationType.ADMISSION,
-      message,
-      metadata: { applicationNo: application.applicationNo },
-    });
-
-    return NextResponse.json({ application, notification }, { status: 201 });
+    return NextResponse.json({ application }, { status: 201 });
   } catch (error) {
     console.error("Admission submit error:", error);
     return NextResponse.json({ error: "Failed to submit application" }, { status: 500 });
