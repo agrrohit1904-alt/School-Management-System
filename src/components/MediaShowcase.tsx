@@ -124,7 +124,17 @@ export function HeroMultimediaSlider({
   autoplaySpeedMs: number;
 }) {
   const heroItems = items.filter((i) => i.isFeaturedHero);
-  const slides = heroItems.length > 0 ? heroItems : DEFAULT_HERO_SLIDES;
+  const otherItems = items.filter((i) => !i.isFeaturedHero);
+  const slides =
+    heroItems.length >= 2
+      ? heroItems
+      : heroItems.length === 1
+        ? otherItems.length > 0
+          ? [...heroItems, ...otherItems]
+          : [...heroItems, DEFAULT_HERO_SLIDES[0]]
+        : items.length >= 2
+          ? items
+          : DEFAULT_HERO_SLIDES;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
