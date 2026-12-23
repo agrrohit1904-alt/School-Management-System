@@ -98,7 +98,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 
 export function useGalleryData() {
   const [items, setItems] = useState<PublicMediaItem[]>([]);
-  const [notices, setNotices] = useState<PublicNotice[]>([]);
+  const [latestUpdates, setLatestUpdates] = useState<PublicNotice[]>([]);
   const [autoplaySpeedMs, setAutoplaySpeedMs] = useState(3000);
   const [loaded, setLoaded] = useState(false);
 
@@ -107,13 +107,13 @@ export function useGalleryData() {
       .then((r) => r.json())
       .then((d) => {
         setItems(d.items || []);
-        setNotices(d.notices || []);
+        setLatestUpdates(d.latestUpdates || []);
         if (d.autoplaySpeedMs) setAutoplaySpeedMs(d.autoplaySpeedMs);
       })
       .finally(() => setLoaded(true));
   }, []);
 
-  return { items, notices, autoplaySpeedMs, loaded };
+  return { items, latestUpdates, autoplaySpeedMs, loaded };
 }
 
 export function HeroMultimediaSlider({
@@ -256,10 +256,10 @@ export function HeroMultimediaSlider({
   );
 }
 
-export function LatestUpdatesStrip({ notices }: { notices: PublicNotice[] }) {
+export function LatestUpdatesStrip({ updates }: { updates: PublicNotice[] }) {
   const announcements =
-    notices.length > 0
-      ? notices.map((n) => n.title)
+    updates.length > 0
+      ? updates.map((u) => u.title)
       : [
           "Admissions Open for Session 2026–27 (PG, LKG, UKG & Classes 1–10)",
           "Jupiter Public School, Hindaun City • Est. 2008 • UDISE 08090218902",

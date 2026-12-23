@@ -143,7 +143,7 @@ const schoolDetails = [
 ];
 
 export function HomeShowcaseClient() {
-  const { items, notices, autoplaySpeedMs } = useGalleryData();
+  const { items, latestUpdates, autoplaySpeedMs } = useGalleryData();
   const [lightboxPhoto, setLightboxPhoto] = useState<PublicMediaItem | null>(null);
   const [videoItem, setVideoItem] = useState<PublicMediaItem | null>(null);
 
@@ -166,7 +166,7 @@ export function HomeShowcaseClient() {
       </section>
 
       {/* 04. Latest Updates Scrolling Strip */}
-      <LatestUpdatesStrip notices={notices} />
+      <LatestUpdatesStrip updates={latestUpdates} />
 
       {/* 05. Glimpses of Campus Life (2-Row Continuous Photo Gallery) */}
       <ContinuousPhotoGallery photos={photos} onSelectPhoto={setLightboxPhoto} />

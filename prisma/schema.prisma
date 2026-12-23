@@ -243,3 +243,12 @@ model GallerySettings {
   autoplaySpeedMs Int      @default(4000)
   updatedAt       DateTime @updatedAt
 }
+
+model LatestUpdate {
+  id        String   @id @default(cuid())
+  title     String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([isActive, createdAt])
+}
