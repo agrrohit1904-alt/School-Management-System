@@ -19,14 +19,14 @@ export async function GET() {
 
     return NextResponse.json({
       items,
-      autoplaySpeedMs: settings?.autoplaySpeedMs ?? 4000,
+      autoplaySpeedMs: settings?.autoplaySpeedMs ?? 3000,
       notices,
     });
   } catch (error) {
     console.error("Public gallery fetch error:", error);
     return NextResponse.json({
       items: [],
-      autoplaySpeedMs: 4000,
+      autoplaySpeedMs: 3000,
       notices: [],
     });
   }

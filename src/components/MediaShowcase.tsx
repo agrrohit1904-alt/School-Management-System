@@ -99,7 +99,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 export function useGalleryData() {
   const [items, setItems] = useState<PublicMediaItem[]>([]);
   const [notices, setNotices] = useState<PublicNotice[]>([]);
-  const [autoplaySpeedMs, setAutoplaySpeedMs] = useState(4000);
+  const [autoplaySpeedMs, setAutoplaySpeedMs] = useState(3000);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -127,7 +127,7 @@ export function HeroMultimediaSlider({
   const slides = heroItems.length > 0 ? heroItems : DEFAULT_HERO_SLIDES;
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const [muted, setMuted] = useState(true);
 
   const safeIndex = activeIndex % slides.length;
