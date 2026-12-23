@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 import { getActiveUser } from "@/lib/active-session";
 
+export const dynamic = "force-dynamic";
+
 export default async function PortalLayout({
   children,
 }: {
